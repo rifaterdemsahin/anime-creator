@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two Video Skills, File by File: reverse-any-video &amp; gym-edit</title>
+<style>
+  :root {
+    --bg: #0f1115; --panel: #171a21; --line: #262b36; --text: #e6e8ee; --muted: #9aa3b2;
+    --a: #7cc4ff; --b: #ff8a5c; --seen: #4ade80; --inf: #facc15; --unk: #f87171;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; }
+  header { padding: 64px 24px 32px; max-width: 1080px; margin: 0 auto; }
+  h1 { font-size: clamp(28px, 4vw, 44px); line-height: 1.15; margin: 0 0 12px; }
+  h2 { font-size: 26px; margin: 0 0 6px; }
+  h3 { font-size: 17px; margin: 28px 0 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  p.lead { color: var(--muted); font-size: 18px; max-width: 760px; }
+  main { max-width: 1080px; margin: 0 auto; padding: 0 24px 80px; }
+  nav { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
+  nav a { padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; color: var(--text); text-decoration: none; font-size: 14px; }
+  nav a:hover { border-color: var(--a); }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 28px; margin-top: 28px; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px; margin-bottom: 10px; }
+  .tag.a { background: rgba(124,196,255,.15); color: var(--a); }
+  .tag.b { background: rgba(255,138,92,.15); color: var(--b); }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .card { border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; background: #12151b; }
+  .card h4 { margin: 0 0 6px; font-size: 16px; }
+  code, .file { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13.5px; }
+  .file { color: var(--a); }
+  #gym .file { color: var(--b); }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; }
+  td:first-child { white-space: nowrap; }
+  .why { color: var(--muted); }
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; }
+  .step { padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: #12151b; font-size: 14px; }
+  .arrow { color: var(--muted); }
+  pre { background: #0b0d11; border: 1px solid var(--line); border-radius: 10px; padding: 14px; overflow-x: auto; font-size: 13.5px; }
+  .pill { font-weight: 700; }
+  .seen { color: var(--seen); } .inf { color: var(--inf); } .unk { color: var(--unk); }
+  ul { padding-left: 20px; }
+  footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Two video skills, file by file</h1>
+  <p class="lead">An explainer for the two folders I use to analyse and make short videos.
+    <strong style="color:var(--a)">reverse-any-video</strong> takes a finished video apart and measures how it was made.
+    <strong style="color:var(--b)">gym-edit</strong> turns raw gym footage into a finished 20-second workout edit.
+    This page covers what each file does and why I use it.</p>
+  <nav>
+    <a href="#overview">Overview</a>
+    <a href="#rav">reverse-any-video</a>
+    <a href="#gym">gym-edit</a>
+    <a href="#together">Using them together</a>
+    <a href="#shared">Shared patterns</a>
+  </nav>
+</header>
+
+<main>
+
+<section id="overview">
+  <h2>Overview</h2>
+  <p class="why">Each folder is an AI-assistant <em>skill</em>: a <code>SKILL.md</code> that tells the assistant what to do,
+     plus a <code>scripts/</code> folder that does the actual work on my computer. Both run locally with free tools
+     (FFmpeg, Python, optional Whisper), and neither uploads footage anywhere.</p>
+  <div class="grid2">
+    <div class="card">
+      <span class="tag a">reverse-any-video</span>
+      <h4>Analyse: "how was this made?"</h4>
+      <p class="why">It reads a video file, YouTube link or Instagram reel and measures its cuts, pacing, speech, loudness and colour.
+         It saves the result as a reusable named <em>style</em>, then scores my rebuild against the original.</p>
+    </div>
+    <div class="card">
+      <span class="tag b">gym-edit</span>
+      <h4>Create: "make my footage look good"</h4>
+      <p class="why">It scans my lifting clips for the strongest reps and cuts them to an original 144 BPM score or my own song.
+         It also adds kinetic titles and renders a 20-second <code>Gym edit.mp4</code>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ REVERSE ANY VIDEO ============ -->
+<section id="rav">
+  <span class="tag a">Folder 1</span>
+  <h2>reverse-any-video</h2>
+  <p class="why">A finished video gives you picture and sound but never the project file, so this skill works backwards from the result.
+     I use it when I see an edit I like and want its exact numbers (shot length, cuts a minute, words a minute, loudness, palette) before I make my own version.</p>
+
+  <h3>Workflow</h3>
+  <div class="flow">
+    <span class="step">doctor</span><span class="arrow">→</span>
+    <span class="step">get (public link)</span><span class="arrow">→</span>
+    <span class="step">measure</span><span class="arrow">→</span>
+    <span class="step">read frame sheets</span><span class="arrow">→</span>
+    <span class="step">rebuild</span><span class="arrow">→</span>
+    <span class="step">compare</span><span class="arrow">→</span>
+    <span class="step">save / use style</span>
+  </div>
+
+  <h3>Files and why I use each</h3>
+  <table>
+    <tr><th>File</th><th>What it does</th><th>Why I use it</th></tr>
+    <tr>
+      <td class="file">SKILL.md</td>
+      <td>The instructions the assistant follows: setup, evidence labels, the measure, read, rebuild and compare steps, and how far to trust each number.</td>
+      <td class="why">It's the entry point. Without it the assistant doesn't know the method or the safety rules (literal arguments, no uploads, never copying someone's footage).</td>
+    </tr>
+    <tr>
+      <td class="file">scripts/rav.py</td>
+      <td>The engine, about 1,300 lines. Subcommands: <code>doctor</code>, <code>get</code>, <code>measure</code>, <code>compare</code>, <code>save</code>, <code>use</code>, <code>styles</code>. It detects cuts on 64×36 frames, finds pauses, transcribes speech with Whisper, measures loudness and the music bed, extracts the palette in Lab, and builds contact sheets.</td>
+      <td class="why">It does all the measuring in one tool and writes <code>evidence.md</code> and <code>style-spec.json</code>, the numbers a rebuild needs. <code>compare</code> tells me where my version is off.</td>
+    </tr>
+    <tr>
+      <td class="file">scripts/check-mac.sh</td>
+      <td>The Mac launcher. It finds a real Python 3.10+ (project <code>.rav-env</code>, then Homebrew, then python.org), then runs <code>rav.py</code> with the arguments.</td>
+      <td class="why">On a clean Mac, calling bare <code>python3</code> can open an Xcode install prompt. This launcher avoids that and picks the same interpreter every time.</td>
+    </tr>
+    <tr>
+      <td class="file">scripts/project_notes.py</td>
+      <td>Adds a one-line note to <code>AGENTS.md</code> and <code>CLAUDE.md</code> pointing to this skill. It only adds the note if it isn't already there.</td>
+      <td class="why">New chats in the project then find the skill automatically, without me explaining it again.</td>
+    </tr>
+  </table>
+
+  <h3>What one measure run produces</h3>
+  <div class="grid2">
+    <div class="card"><h4><code>evidence.md</code></h4><p class="why">A readable report. Every finding is tagged
+      <span class="pill seen">SEEN</span> (measured), <span class="pill inf">INFERRED</span> (reasoned) or
+      <span class="pill unk">UNKNOWN</span> (the file can't tell).</p></div>
+    <div class="card"><h4><code>style-spec.json</code></h4><p class="why">Machine-readable numbers plus the <code>look</code> section (type, layout, motion) for the rebuild.</p></div>
+    <div class="card"><h4><code>probe / cuts / speech / sound / colour .json</code></h4><p class="why">The raw measurements, so any number can be checked.</p></div>
+    <div class="card"><h4><code>sheets/</code></h4><p class="why"><code>sweep_*</code> shows one frame every ~3 s, <code>edits_*</code> shows 5 frames around each cut, and <code>still_*</code> shows large frames for reading type.</p></div>
+  </div>
+
+  <h3>Commands</h3>
+<pre>rav doctor --links
+rav get 'https://youtube.com/…' --out references
+rav measure 'video.mp4' --out runs/ref1
+rav compare runs/ref1 'rebuild.mp4' --out runs/ref1-compare
+rav save 'my-style' runs/ref1      # later: rav use 'my-style' --out runs/new</pre>
+</section>
+
+<!-- ============ GYM EDIT ============ -->
+<section id="gym">
+  <span class="tag b">Folder 2</span>
+  <h2>gym-edit</h2>
+  <p class="why">I use this to turn a pile of phone clips from the gym into a polished 20-second reel without opening an editor.
+     It picks the heaviest, cleanest reps, cuts them to a beat, adds big titles and mixes in real clank and breath sounds from my clips.</p>
+
+  <h3>Workflow</h3>
+  <div class="flow">
+    <span class="step">doctor</span><span class="arrow">→</span>
+    <span class="step">--review (scan + picks sheets)</span><span class="arrow">→</span>
+    <span class="step">--select IDS</span><span class="arrow">→</span>
+    <span class="step">Gym edit.mp4</span><span class="arrow">→</span>
+    <span class="step">--swap / --words / --song / --voice</span>
+  </div>
+
+  <h3>Files and why I use each</h3>
+  <table>
+    <tr><th>File</th><th>What it does</th><th>Why I use it</th></tr>
+    <tr>
+      <td class="file">SKILL.md</td>
+      <td>The editorial rules: which shots to choose (reps under load, full head in frame, at most two per camera and exercise), the order of the first six shots, and how to swap, retitle, add music and add voice.</td>
+      <td class="why">It holds the taste. The scripts rank candidates, and these rules turn them into a good edit.</td>
+    </tr>
+    <tr>
+      <td class="file">scripts/gym.py</td>
+      <td>The single command. It handles <code>--auto</code>, <code>--review</code>, <code>--select</code>, <code>--plan</code>, <code>--swap</code>, <code>--words</code>, <code>--place</code>, <code>--song</code>, <code>--voice</code>, <code>--captions</code> and <code>--frames</code>, and writes the next numbered <code>Gym edit N.mp4</code> without overwriting.</td>
+      <td class="why">It's one entry point that coordinates scan, picture, titles and audio, and every revision keeps the earlier movies.</td>
+    </tr>
+    <tr>
+      <td class="file">scripts/scan.py</td>
+      <td>Ranks 1.1-second action windows across all footage by motion, uses the macOS Vision pose detector on the finalists, groups camera setups and spreads the picks.</td>
+      <td class="why">It finds the best reps in a lot of raw footage and produces the numbered picks sheets I choose from.</td>
+    </tr>
+    <tr>
+      <td class="file">scripts/picture.py</td>
+      <td>Builds the timed edit at 24 fps: the cut grid, split-screen panels, punch-ins, crop, colour grade, and snapping cuts to a song's beats.</td>
+      <td class="why">It gives the edit its rhythm: fast cuts, three-crop drops and multi-panel moments landing on the beat.</td>
+    </tr>
+    <tr>
+      <td class="file">scripts/titles.py</td>
+      <td>Kinetic captions (serif, script, bold, impact). It finds empty space in the frame and places the hero word behind the athlete when a cutout is available.</td>
+      <td class="why">Big titles that never cover the lifter's face are a key part of the look.</td>
+    </tr>
+    <tr>
+      <td class="file">scripts/cutout.swift</td>
+      <td>A small Apple Vision helper that reads a JPEG and returns a person-segmentation matte.</td>
+      <td class="why">It lets a title sit <em>behind</em> me, using the OS model with no download.</td>
+    </tr>
+    <tr>
+      <td class="file">scripts/audio.py</td>
+      <td>Synthesises an original 144 BPM gym score, pulls real clank and breath sounds from my clips, finds the strongest 20 seconds and the beats of my own song, mixes voiceover with ducking, and masters to −16 LUFS.</td>
+      <td class="why">Sound makes the edit work. I get an original score with no licensing worry, or my own track cut on the beat.</td>
+    </tr>
+    <tr>
+      <td class="file">scripts/find_song.py</td>
+      <td>Matches a song title to one local audio file, searching the project, then Downloads, then Music. It never uses the network.</td>
+      <td class="why">I can say "use <em>song name</em>" and it finds the file, with no streaming and no downloads.</td>
+    </tr>
+    <tr>
+      <td class="file">scripts/check-mac.sh</td>
+      <td>The same safe Python launcher as in reverse-any-video, pointing at <code>gym.py</code> and <code>.gym-env</code>.</td>
+      <td class="why">It runs the same way every time on a Mac with no surprise install prompts.</td>
+    </tr>
+    <tr>
+      <td class="file">scripts/project_notes.py</td>
+      <td>Adds a gym-edit note to <code>AGENTS.md</code> and <code>CLAUDE.md</code>.</td>
+      <td class="why">Future chats then continue from the latest plan instead of starting over.</td>
+    </tr>
+  </table>
+
+  <h3>Commands</h3>
+<pre>gym doctor
+gym --review                                   # scan, write numbered picks sheets
+gym --select 12 4 31 8 19 22 --group press=8,12,17
+gym --plan gym-output/plan.json --swap S08 41 --out revision
+gym --plan revision/plan.json --words 'One more rep' --out new-titles
+gym --find-song 'Song Title'   →   --song 'track.wav'</pre>
+</section>
+
+<section id="together">
+  <h2>Using them together</h2>
+  <p class="why">The two folders form a loop: study an edit, then make one in the same style.</p>
+  <div class="flow">
+    <span class="step" style="border-color:var(--a)">reverse-any-video: measure a reel I like</span><span class="arrow">→</span>
+    <span class="step" style="border-color:var(--a)">save it as a style</span><span class="arrow">→</span>
+    <span class="step" style="border-color:var(--b)">gym-edit: cut my own footage</span><span class="arrow">→</span>
+    <span class="step" style="border-color:var(--a)">rav compare: check how close it is</span>
+  </div>
+  <p class="why">reverse-any-video tells me <em>what</em> a good edit looks like in numbers, and gym-edit <em>makes</em> one from my own footage.
+     Both share the <code>.rav-bin</code> / <code>.gym-bin</code> folders for FFmpeg, so one install serves both.</p>
+</section>
+
+<section id="shared">
+  <h2>Shared patterns</h2>
+  <div class="grid2">
+    <div class="card"><h4>Local-first</h4><p class="why">FFmpeg, Python and Whisper all run on my machine. Footage is never uploaded or published.</p></div>
+    <div class="card"><h4>Literal arguments</h4><p class="why">Filenames and transcripts are treated as data and quoted, never evaluated, so an odd filename can't run a command.</p></div>
+    <div class="card"><h4>Never overwrite</h4><p class="why">Each run uses a fresh <code>--out</code> folder, and earlier edits and measurements are kept.</p></div>
+    <div class="card"><h4>Verified installs</h4><p class="why">Mac FFmpeg builds must pass the SHA-256, codesign, notarization and spctl checks, with no Gatekeeper workarounds.</p></div>
+  </div>
+</section>
+
+</main>
+<footer>anime-creator · explainer for the <code>reverse-any-video</code> and <code>gym-edit</code> skill folders</footer>
+</body>
+</html>
