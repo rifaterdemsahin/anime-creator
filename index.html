@@ -3,253 +3,615 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Two Video Skills, File by File: reverse-any-video &amp; gym-edit</title>
+<title>How AI Anime Animation Is Made — Step-by-Step Guide</title>
 <style>
   :root {
-    --bg: #0f1115; --panel: #171a21; --line: #262b36; --text: #e6e8ee; --muted: #9aa3b2;
-    --a: #7cc4ff; --b: #ff8a5c; --seen: #4ade80; --inf: #facc15; --unk: #f87171;
+    --bg: #0c0e13;
+    --panel: #141821;
+    --card: #10131a;
+    --line: #252b38;
+    --text: #eef0f6;
+    --muted: #98a2b3;
+    --a: #7cc4ff;
+    --b: #ff8a5c;
+    --c: #a78bfa;
+    --ok: #4ade80;
+    --warn: #facc15;
+    --bad: #f87171;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text);
-         font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; }
-  header { padding: 64px 24px 32px; max-width: 1080px; margin: 0 auto; }
-  h1 { font-size: clamp(28px, 4vw, 44px); line-height: 1.15; margin: 0 0 12px; }
-  h2 { font-size: 26px; margin: 0 0 6px; }
-  h3 { font-size: 17px; margin: 28px 0 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
-  p.lead { color: var(--muted); font-size: 18px; max-width: 760px; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background:
+      radial-gradient(900px 420px at 15% -5%, rgba(124,196,255,.10), transparent 60%),
+      radial-gradient(800px 380px at 85% 0%, rgba(255,138,92,.09), transparent 55%),
+      var(--bg);
+    color: var(--text);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+  }
+  header {
+    padding: 64px 24px 32px;
+    max-width: 1080px;
+    margin: 0 auto;
+  }
+  .eyebrow {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--a);
+    background: rgba(124,196,255,.12);
+    border: 1px solid rgba(124,196,255,.25);
+    border-radius: 999px;
+    padding: 4px 12px;
+    margin-bottom: 14px;
+  }
+  h1 {
+    font-size: clamp(30px, 4.4vw, 48px);
+    line-height: 1.12;
+    margin: 0 0 14px;
+    letter-spacing: -.02em;
+  }
+  h2 { font-size: 26px; margin: 0 0 8px; letter-spacing: -.01em; }
+  h3 {
+    font-size: 14px;
+    margin: 26px 0 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .08em;
+  }
+  h4 { margin: 0 0 6px; font-size: 16px; }
+  p.lead { color: var(--muted); font-size: 18px; max-width: 780px; margin: 0; }
   main { max-width: 1080px; margin: 0 auto; padding: 0 24px 80px; }
-  nav { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
-  nav a { padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; color: var(--text); text-decoration: none; font-size: 14px; }
-  nav a:hover { border-color: var(--a); }
-  section { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 28px; margin-top: 28px; }
-  .tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px; margin-bottom: 10px; }
-  .tag.a { background: rgba(124,196,255,.15); color: var(--a); }
-  .tag.b { background: rgba(255,138,92,.15); color: var(--b); }
+  nav { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
+  nav a {
+    padding: 8px 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--text);
+    text-decoration: none;
+    font-size: 14px;
+    background: rgba(20,24,33,.7);
+    transition: border-color .15s, background .15s;
+  }
+  nav a:hover { border-color: var(--a); background: rgba(124,196,255,.10); }
+  section {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 28px;
+    margin-top: 26px;
+  }
+  .tag {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .tag.a { background: rgba(124,196,255,.14); color: var(--a); }
+  .tag.b { background: rgba(255,138,92,.14); color: var(--b); }
+  .tag.c { background: rgba(167,139,250,.15); color: var(--c); }
+  .tag.ok { background: rgba(74,222,128,.14); color: var(--ok); }
   .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
-  .card { border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; background: #12151b; }
-  .card h4 { margin: 0 0 6px; font-size: 16px; }
-  code, .file { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13.5px; }
-  .file { color: var(--a); }
-  #gym .file { color: var(--b); }
-  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+  .card {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px 18px;
+    background: var(--card);
+  }
+  .why { color: var(--muted); margin: 0 0 12px; }
+  .card .why:last-child { margin-bottom: 0; }
+  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13.5px; }
+  code {
+    background: rgba(255,255,255,.06);
+    padding: 1px 6px;
+    border-radius: 6px;
+    color: #dbeafe;
+  }
+  .flow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 14px 0 6px;
+  }
+  .step-pill {
+    padding: 8px 13px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    font-size: 14px;
+  }
+  .step-pill strong { color: var(--text); }
+  .arrow { color: var(--muted); font-weight: 700; }
+  .timeline-list { display: grid; gap: 12px; margin-top: 14px; }
+  .step-row {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    gap: 14px;
+    align-items: start;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--card);
+  }
+  .step-num {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 15px;
+    background: rgba(124,196,255,.16);
+    color: var(--a);
+    border: 1px solid rgba(124,196,255,.32);
+  }
+  .step-num.orange {
+    background: rgba(255,138,92,.16);
+    color: var(--b);
+    border-color: rgba(255,138,92,.32);
+  }
+  .step-num.purple {
+    background: rgba(167,139,250,.16);
+    color: var(--c);
+    border-color: rgba(167,139,250,.32);
+  }
+  .step-row h4 { margin: 2px 0 4px; }
+  .step-row p { margin: 0; color: var(--muted); font-size: 15px; }
+  .anatomy {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .chip {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 12px;
+    background: var(--card);
+    font-size: 14px;
+  }
+  .chip b { display: block; color: var(--text); margin-bottom: 2px; }
+  .chip span { color: var(--muted); font-size: 13px; }
+  .callout {
+    border-left: 3px solid var(--warn);
+    background: rgba(250,204,21,.07);
+    border-radius: 0 12px 12px 0;
+    padding: 14px 16px;
+    margin-top: 16px;
+    font-size: 15px;
+  }
+  .callout strong { color: var(--warn); }
+  .callout.blue {
+    border-left-color: var(--a);
+    background: rgba(124,196,255,.07);
+  }
+  .callout.blue strong { color: var(--a); }
+  .pre-wrap { position: relative; margin-top: 12px; }
+  pre {
+    background: #090b10;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px;
+    overflow-x: auto;
+    line-height: 1.55;
+    margin: 0;
+    color: #dbe4f3;
+  }
+  .copy-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    padding: 5px 10px;
+    border: 1px solid var(--line);
+    background: #171c26;
+    color: var(--text);
+    border-radius: 8px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .copy-btn:hover { border-color: var(--a); }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; margin-top: 8px; }
   th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  th { color: var(--muted); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; }
-  td:first-child { white-space: nowrap; }
-  .why { color: var(--muted); }
-  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; }
-  .step { padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: #12151b; font-size: 14px; }
-  .arrow { color: var(--muted); }
-  pre { background: #0b0d11; border: 1px solid var(--line); border-radius: 10px; padding: 14px; overflow-x: auto; font-size: 13.5px; }
-  .pill { font-weight: 700; }
-  .seen { color: var(--seen); } .inf { color: var(--inf); } .unk { color: var(--unk); }
-  ul { padding-left: 20px; }
-  footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px; }
+  th { color: var(--muted); font-weight: 600; font-size: 12.5px; text-transform: uppercase; letter-spacing: .06em; }
+  ul { padding-left: 20px; margin: 8px 0; }
+  li { margin-bottom: 6px; color: var(--muted); }
+  li strong { color: var(--text); }
+  .split-badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+    margin-bottom: 6px;
+  }
+  .keep { background: rgba(74,222,128,.14); color: var(--ok); }
+  .drop { background: rgba(248,113,113,.14); color: var(--bad); }
+  details {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 16px;
+    background: var(--card);
+    margin-top: 14px;
+  }
+  summary { cursor: pointer; font-weight: 600; color: var(--text); }
+  details p { color: var(--muted); margin: 10px 0 0; font-size: 14.5px; }
+  footer { text-align: center; color: var(--muted); font-size: 13px; padding: 28px 24px 48px; }
+  footer a { color: var(--a); text-decoration: none; }
 </style>
 </head>
 <body>
+
 <header>
-  <h1>Two video skills, file by file</h1>
-  <p class="lead">An explainer for the two folders I use to analyse and make short videos.
-    <strong style="color:var(--a)">reverse-any-video</strong> takes a finished video apart and measures how it was made.
-    <strong style="color:var(--b)">gym-edit</strong> turns raw gym footage into a finished 20-second workout edit.
-    This page covers what each file does and why I use it.</p>
+  <span class="eyebrow">Anime Creator · Step-by-Step Guide</span>
+  <h1>How AI Anime Animation Is Made</h1>
+  <p class="lead">
+    From a single style screenshot and one photo to a finished <strong>45-second anime film</strong>.
+    This guide walks through the two extracted skills —
+    <strong style="color:var(--a)">reverse-anime-style</strong> (lock the look) and
+    <strong style="color:var(--b)">kling-anime-film</strong> (direct the animation) — step by step.
+  </p>
   <nav>
-    <a href="#overview">Overview</a>
-    <a href="#rav">reverse-any-video</a>
-    <a href="#gym">gym-edit</a>
-    <a href="#together">Using them together</a>
-    <a href="#shared">Shared patterns</a>
+    <a href="#pipeline">Big Picture</a>
+    <a href="#phase1">Step 1: Reverse the Style</a>
+    <a href="#phase2">Step 2: Plan the Film</a>
+    <a href="#prompt">Step 3: Timed Video Prompt</a>
+    <a href="#iterate">Step 4: Draft, Fix &amp; Render</a>
+    <a href="#rules">Rules &amp; Safety</a>
+    <a href="#files">Extracted Files</a>
   </nav>
 </header>
 
 <main>
 
-<section id="overview">
-  <h2>Overview</h2>
-  <p class="why">Each folder is an AI-assistant <em>skill</em>: a <code>SKILL.md</code> that tells the assistant what to do,
-     plus a <code>scripts/</code> folder that does the actual work on my computer. Both run locally with free tools
-     (FFmpeg, Python, optional Whisper), and neither uploads footage anywhere.</p>
-  <div class="grid2">
+<!-- ============ BIG PICTURE ============ -->
+<section id="pipeline">
+  <span class="tag c">End-to-End Pipeline</span>
+  <h2>How the whole animation comes together</h2>
+  <p class="why">
+    The secret to consistent AI anime is separating <strong>cheap still-image decisions</strong> from
+    <strong>expensive video generation</strong>. You lock the art style, characters, and storyboard as still images first —
+    only then do you generate video in one timed take (up to 45 seconds on Kling 4.5).
+  </p>
+  <div class="flow">
+    <span class="step-pill"><strong>1.</strong> Style screenshot + photo</span><span class="arrow">→</span>
+    <span class="step-pill"><strong>2.</strong> Written style recipe</span><span class="arrow">→</span>
+    <span class="step-pill"><strong>3.</strong> Character sheets &amp; locked lines</span><span class="arrow">→</span>
+    <span class="step-pill"><strong>4.</strong> Timed story beats (0–45s)</span><span class="arrow">→</span>
+    <span class="step-pill"><strong>5.</strong> Storyboard stills</span><span class="arrow">→</span>
+    <span class="step-pill"><strong>6.</strong> One timed video prompt</span><span class="arrow">→</span>
+    <span class="step-pill"><strong>7.</strong> 480p draft → fix → 1080p final</span>
+  </div>
+  <div class="grid2" style="margin-top:16px">
     <div class="card">
-      <span class="tag a">reverse-any-video</span>
-      <h4>Analyse: "how was this made?"</h4>
-      <p class="why">It reads a video file, YouTube link or Instagram reel and measures its cuts, pacing, speech, loudness and colour.
-         It saves the result as a reusable named <em>style</em>, then scores my rebuild against the original.</p>
+      <span class="tag a">reverse-anime-style</span>
+      <h4>Turns a look into words</h4>
+      <p class="why">Analyses 1–3 screenshots of an anime look you love, writes a reusable style recipe
+        (without ever naming the show or studio), and drafts the image prompt that puts you into that exact look.</p>
     </div>
     <div class="card">
-      <span class="tag b">gym-edit</span>
-      <h4>Create: "make my footage look good"</h4>
-      <p class="why">It scans my lifting clips for the strongest reps and cuts them to an original 144 BPM score or my own song.
-         It also adds kinetic titles and renders a 20-second <code>Gym edit.mp4</code>.</p>
+      <span class="tag b">kling-anime-film</span>
+      <h4>Turns a story into a film</h4>
+      <p class="why">Guides you through 4 ordered parts: Characters, Story, Storyboard, and the timed
+        video prompt for Kling 4.5 (with camera moves, sound cues, impact frames, and draft-then-upgrade settings).</p>
+    </div>
+  </div>
+  <div class="callout blue">
+    <strong>Core rule:</strong> Describe, never just name. Naming a show or studio pulls generic props and logos;
+    describing how the frame is actually drawn (lines, shading, colour, eyes, backgrounds) gives you the real look.
+  </div>
+</section>
+
+<!-- ============ PHASE 1: REVERSE ANIME STYLE ============ -->
+<section id="phase1">
+  <span class="tag a">Skill 1 · reverse-anime-style</span>
+  <h2>Step 1 — Reverse-engineer the anime style</h2>
+  <p class="why">Before animating a single frame, extract a reusable style recipe and generate one clean anime portrait of yourself.</p>
+
+  <div class="timeline-list">
+    <div class="step-row">
+      <div class="step-num">1</div>
+      <div>
+        <h4>Gather 3 simple inputs</h4>
+        <p>Collect <strong>1–3 clean screenshots</strong> of the style (ideally a face close-up + a wide background shot, cropped free of subtitles/logos/watermarks),
+           <strong>one clear photo</strong> of yourself (good light, glasses on if you wear them), and optionally what you want to be doing.</p>
+      </div>
+    </div>
+    <div class="step-row">
+      <div class="step-num">2</div>
+      <div>
+        <h4>Break the frame down into 10 drawing dimensions</h4>
+        <p>Describe only what is visible, in plain drawing words — never write the show name, studio name, or character name.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="anatomy">
+    <div class="chip"><b>1. Lines</b><span>Thickness, variation, colour, clean vs sketchy</span></div>
+    <div class="chip"><b>2. Shading</b><span>Tone count, hard vs soft edges, shadows, highlights</span></div>
+    <div class="chip"><b>3. Colour</b><span>Main palette, saturation, warm/cool shadows</span></div>
+    <div class="chip"><b>4. Face</b><span>Shape, eye size/lashes/iris, nose, mouth, age lines</span></div>
+    <div class="chip"><b>5. Hair</b><span>Big shapes vs fine strands, how shine is drawn</span></div>
+    <div class="chip"><b>6. Light</b><span>Direction, rim light, glow, bloom</span></div>
+    <div class="chip"><b>7. Background</b><span>Painted vs flat, detail level, focus/blur</span></div>
+    <div class="chip"><b>8. Camera</b><span>Shot size, angle, lens feel</span></div>
+    <div class="chip"><b>9. Finish</b><span>Clean digital, film grain, paper texture, era</span></div>
+    <div class="chip"><b>10. Effects</b><span>Speed lines, sparks, smears, impact frames</span></div>
+  </div>
+
+  <div class="grid2" style="margin-top:16px">
+    <div class="card">
+      <span class="split-badge keep">KEEP IN RECIPE · STYLE</span>
+      <h4>How it is drawn</h4>
+      <p class="why">Line weight, cel-shading edges, colour temperature, painted background softness, rim lighting, film grain, and motion effects.</p>
+    </div>
+    <div class="card">
+      <span class="split-badge drop">LEAVE OUT · CHARACTER</span>
+      <h4>Who is drawn</h4>
+      <p class="why">Reference character's eye colour, hair colour, scars, outfit, and accessories. Leaving these out prevents them from leaking onto you.</p>
+    </div>
+  </div>
+
+  <div class="timeline-list">
+    <div class="step-row">
+      <div class="step-num">3</div>
+      <div>
+        <h4>Save your named style recipe</h4>
+        <p>Turn those 10 observations into a short bullet list plus one "avoid" line (e.g. <code>no text, no logo, no film grain</code>).
+           You will reuse this exact recipe for every character sheet, storyboard picture, and the top of your video prompt.</p>
+      </div>
+    </div>
+    <div class="step-row">
+      <div class="step-num">4</div>
+      <div>
+        <h4>Generate your anime frame</h4>
+        <p>Attach <strong>your photo first (Image 1)</strong> and the <strong>style screenshot second (Image 2+)</strong> in an image model
+           (e.g. Nano Banana 3 or GPT Image on Higgsfield, ChatGPT, or Gemini). Explicitly state "keep his/her/their own eye colour"
+           and describe your own background using the recipe's background words.</p>
+      </div>
+    </div>
+    <div class="step-row">
+      <div class="step-num">5</div>
+      <div>
+        <h4>Compare and fix one thing at a time</h4>
+        <p>Spot at most the top 3 differences between your output and the reference (lines, shading, colour, face, hair, light, background).
+           Fix only the matching lines in the prompt until it looks right. Redoing a still image costs far less than redoing video.</p>
+      </div>
+    </div>
+  </div>
+
+  <h3>Copyable Image Prompt Structure</h3>
+  <div class="pre-wrap">
+    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    <pre>Image 1 is the person. Images 2 and on are only style references: copy how they are drawn, never who is in them.
+Don't copy the reference character's clothes, accessories, face marks or background.
+
+Redraw the person from image 1 as an anime frame in this exact style:
+[Paste your 10-point style recipe here]
+
+Keep them recognisable: [hair, facial hair, glasses, skin tone, face shape, their own eye colour, their own clothes].
+Scene: [what they are doing and where — describe the background using the recipe's painting/blur/colour words].
+No text, no logo, no watermark.</pre>
+  </div>
+</section>
+
+<!-- ============ PHASE 2: KLING ANIME FILM ============ -->
+<section id="phase2">
+  <span class="tag b">Skill 2 · kling-anime-film</span>
+  <h2>Step 2 — Build the animation in 4 ordered parts</h2>
+  <p class="why">
+    Finish each part before moving to the next. This keeps characters, locations, left/right positions, and big story events
+    consistent across an entire 45-second take.
+  </p>
+
+  <div class="timeline-list">
+    <div class="step-row">
+      <div class="step-num orange">1</div>
+      <div>
+        <h4>Part 1 — Characters &amp; locked look lines</h4>
+        <p>Use your style recipe from Step 1 and your anime portrait. For <strong>every important character</strong>, make a
+           <strong>character sheet</strong> in one image showing: <strong>front view</strong>, <strong>back view</strong>, and
+           <strong>face close-up</strong> (same outfit in all three). Without a back view, a video model guesses differently every frame.
+           Then write <strong>one exact line per character</strong> (hair, face, glasses, outfit, colours, size) to paste word-for-word into the video prompt.</p>
+      </div>
+    </div>
+    <div class="step-row">
+      <div class="step-num orange">2</div>
+      <div>
+        <h4>Part 2 — Story turned into timed beats</h4>
+        <p>Tell the story naturally, then rewrite it as cause-and-effect moments (<em>"this happens, so then this happens"</em>)
+           spaced roughly <strong>one moment every 3 to 5 seconds</strong> (up to 45 seconds total).
+           <strong>Hold back the big moment:</strong> build up, add a brief quiet beat right before it, then let it land (e.g. around ~30s in a 45s take).</p>
+      </div>
+    </div>
+    <div class="step-row">
+      <div class="step-num orange">3</div>
+      <div>
+        <h4>Part 3 — Storyboard stills</h4>
+        <p>First generate <strong>one wide establishing picture</strong> of the main location so every shot shares the same room or street.
+           Then make one image about every 4 seconds using the place + character sheets + action + camera angle.
+           <strong>Lock screen sides</strong> (who is left, who is right) and give any big change (destruction, costume swap) its own image.
+           Review all frames in order and fix anything that doesn't connect before generating video.</p>
+      </div>
+    </div>
+    <div class="step-row">
+      <div class="step-num orange">4</div>
+      <div>
+        <h4>Part 4 — Write the single timed video prompt</h4>
+        <p>Combine the top setup block, second-by-second timed action lines, anime craft beats (silence, impact frame, delayed sound),
+           and loop ending if you want a seamless repeat. See the full breakdown below.</p>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- ============ REVERSE ANY VIDEO ============ -->
-<section id="rav">
-  <span class="tag a">Folder 1</span>
-  <h2>reverse-any-video</h2>
-  <p class="why">A finished video gives you picture and sound but never the project file, so this skill works backwards from the result.
-     I use it when I see an edit I like and want its exact numbers (shot length, cuts a minute, words a minute, loudness, palette) before I make my own version.</p>
+<!-- ============ STEP 3: VIDEO PROMPT ============ -->
+<section id="prompt">
+  <span class="tag b">Prompt Anatomy</span>
+  <h2>Step 3 — Anatomy of the timed Kling 4.5 video prompt</h2>
+  <p class="why">Every video prompt has a locked top block followed by plain physical second-by-second lines.</p>
 
-  <h3>Workflow</h3>
-  <div class="flow">
-    <span class="step">doctor</span><span class="arrow">→</span>
-    <span class="step">get (public link)</span><span class="arrow">→</span>
-    <span class="step">measure</span><span class="arrow">→</span>
-    <span class="step">read frame sheets</span><span class="arrow">→</span>
-    <span class="step">rebuild</span><span class="arrow">→</span>
-    <span class="step">compare</span><span class="arrow">→</span>
-    <span class="step">save / use style</span>
+  <div class="grid2">
+    <div class="card">
+      <h4>Top block (global rules)</h4>
+      <ul>
+        <li><strong>Length &amp; format:</strong> "45 seconds, widescreen, original hand-drawn anime in this style: ..."</li>
+        <li><strong>Frame anchor:</strong> "Match the supplied drawing exactly at the start" (and end, if used).</li>
+        <li><strong>Locked lines:</strong> Every character's exact look line, repeated word for word.</li>
+        <li><strong>Drawing rules:</strong> Lines, shadows, palette, backgrounds.</li>
+        <li><strong>Sound rule:</strong> Native sound, few spoken lines, "no titles or subtitles".</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Anime craft techniques</h4>
+      <ul>
+        <li><strong>Beat of silence:</strong> Pause the audio right before the climax so the hit feels massive.</li>
+        <li><strong>Impact frame:</strong> One stark black-and-white or high-contrast ink frame on contact.</li>
+        <li><strong>Delayed sound:</strong> Visual flash first, explosion sound a moment later.</li>
+        <li><strong>"Omit travel frames":</strong> Use for instant flash-step anime teleportation.</li>
+        <li><strong>Exact placement:</strong> Say "inside the crack" or "standing on the ledge", never vague words like "in the sky".</li>
+      </ul>
+    </div>
   </div>
 
-  <h3>Files and why I use each</h3>
+  <h3>Copyable Timed Video Prompt Template</h3>
+  <div class="pre-wrap">
+    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    <pre>45 seconds, widescreen, original hand-drawn anime in this style: [style recipe from Step 1].
+Match the supplied drawing exactly at the start and end.
+
+Characters (locked looks):
+- [Character A]: [exact hair, face, glasses, outfit, colours, size].
+- [Character B]: [exact hair, face, glasses, outfit, colours, size].
+
+Drawing rules: [line weight, shading, palette, background rules].
+Sound: native sound, [1–2] short spoken lines, no titles or subtitles.
+
+00–04 [Wide shot / establishing action, left/right positions, plain physical verbs, sound cue]
+04–08 [Who moves, which hand, which direction, camera move, exact object placement, sound]
+08–12 [...]
+...
+26–30 [Quiet beat of silence building tension right before the climax]
+30–34 [Impact frame (stark black-and-white ink flash) on contact; delayed explosion sound]
+34–41 [Aftermath reaction, camera pull-back or close-up, short spoken line in "quotes"]
+41–45 [Return to opening pose if looping, or hold on the final storyboard frame]</pre>
+  </div>
+</section>
+
+<!-- ============ STEP 4: DRAFT, FIX & RENDER ============ -->
+<section id="iterate">
+  <span class="tag ok">Render Workflow</span>
+  <h2>Step 4 — Settings, draft first, fix only broken seconds</h2>
+  <div class="grid3" style="margin-top:12px">
+    <div class="card">
+      <h4>1. Model &amp; Duration</h4>
+      <p class="why">Use <strong>Kling 4.5</strong> (or similar model on Higgsfield), up to <strong>45 seconds</strong> in one continuous take.</p>
+    </div>
+    <div class="card">
+      <h4>2. Start &amp; End Frames</h4>
+      <p class="why">Start frame must be your <strong>first anime storyboard picture</strong> — never your real photo, or a real person walks into the anime world. Use the same frame for start &amp; end to loop.</p>
+    </div>
+    <div class="card">
+      <h4>3. Draft 480p → Final 1080p</h4>
+      <p class="why">Always generate the first draft at the <strong>lowest resolution (480p)</strong>. Watch the whole take, fix the prompt, and only render the version you love at <strong>1080p</strong>.</p>
+    </div>
+  </div>
+
+  <h3>Troubleshooting table (change only the broken seconds)</h3>
   <table>
-    <tr><th>File</th><th>What it does</th><th>Why I use it</th></tr>
+    <tr><th>What went wrong</th><th>Targeted fix</th></tr>
     <tr>
-      <td class="file">SKILL.md</td>
-      <td>The instructions the assistant follows: setup, evidence labels, the measure, read, rebuild and compare steps, and how far to trust each number.</td>
-      <td class="why">It's the entry point. Without it the assistant doesn't know the method or the safety rules (literal arguments, no uploads, never copying someone's footage).</td>
+      <td><strong>Character's look drifts partway through</strong></td>
+      <td class="why">Repeat their locked look line word for word, attach their character sheet, and add a storyboard frame near the second where it drifts.</td>
     </tr>
     <tr>
-      <td class="file">scripts/rav.py</td>
-      <td>The engine, about 1,300 lines. Subcommands: <code>doctor</code>, <code>get</code>, <code>measure</code>, <code>compare</code>, <code>save</code>, <code>use</code>, <code>styles</code>. It detects cuts on 64×36 frames, finds pauses, transcribes speech with Whisper, measures loudness and the music bed, extracts the palette in Lab, and builds contact sheets.</td>
-      <td class="why">It does all the measuring in one tool and writes <code>evidence.md</code> and <code>style-spec.json</code>, the numbers a rebuild needs. <code>compare</code> tells me where my version is off.</td>
+      <td><strong>Object appears in the wrong place</strong></td>
+      <td class="why">State exactly where it sits and what it is attached to (e.g. "inside the crack", "resting on the ledge").</td>
     </tr>
     <tr>
-      <td class="file">scripts/check-mac.sh</td>
-      <td>The Mac launcher. It finds a real Python 3.10+ (project <code>.rav-env</code>, then Homebrew, then python.org), then runs <code>rav.py</code> with the arguments.</td>
-      <td class="why">On a clean Mac, calling bare <code>python3</code> can open an Xcode install prompt. This launcher avoids that and picks the same interpreter every time.</td>
+      <td><strong>Big event looks wrong or happens off-screen</strong></td>
+      <td class="why">Give that event its own storyboard picture and its own dedicated timed line in the prompt.</td>
     </tr>
     <tr>
-      <td class="file">scripts/project_notes.py</td>
-      <td>Adds a one-line note to <code>AGENTS.md</code> and <code>CLAUDE.md</code> pointing to this skill. It only adds the note if it isn't already there.</td>
-      <td class="why">New chats in the project then find the skill automatically, without me explaining it again.</td>
+      <td><strong>Characters swap left and right sides</strong></td>
+      <td class="why">Restate who stands on the left and who stands on the right inside that specific timed line.</td>
     </tr>
   </table>
-
-  <h3>What one measure run produces</h3>
-  <div class="grid2">
-    <div class="card"><h4><code>evidence.md</code></h4><p class="why">A readable report. Every finding is tagged
-      <span class="pill seen">SEEN</span> (measured), <span class="pill inf">INFERRED</span> (reasoned) or
-      <span class="pill unk">UNKNOWN</span> (the file can't tell).</p></div>
-    <div class="card"><h4><code>style-spec.json</code></h4><p class="why">Machine-readable numbers plus the <code>look</code> section (type, layout, motion) for the rebuild.</p></div>
-    <div class="card"><h4><code>probe / cuts / speech / sound / colour .json</code></h4><p class="why">The raw measurements, so any number can be checked.</p></div>
-    <div class="card"><h4><code>sheets/</code></h4><p class="why"><code>sweep_*</code> shows one frame every ~3 s, <code>edits_*</code> shows 5 frames around each cut, and <code>still_*</code> shows large frames for reading type.</p></div>
-  </div>
-
-  <h3>Commands</h3>
-<pre>rav doctor --links
-rav get 'https://youtube.com/…' --out references
-rav measure 'video.mp4' --out runs/ref1
-rav compare runs/ref1 'rebuild.mp4' --out runs/ref1-compare
-rav save 'my-style' runs/ref1      # later: rav use 'my-style' --out runs/new</pre>
 </section>
 
-<!-- ============ GYM EDIT ============ -->
-<section id="gym">
-  <span class="tag b">Folder 2</span>
-  <h2>gym-edit</h2>
-  <p class="why">I use this to turn a pile of phone clips from the gym into a polished 20-second reel without opening an editor.
-     It picks the heaviest, cleanest reps, cuts them to a beat, adds big titles and mixes in real clank and breath sounds from my clips.</p>
-
-  <h3>Workflow</h3>
-  <div class="flow">
-    <span class="step">doctor</span><span class="arrow">→</span>
-    <span class="step">--review (scan + picks sheets)</span><span class="arrow">→</span>
-    <span class="step">--select IDS</span><span class="arrow">→</span>
-    <span class="step">Gym edit.mp4</span><span class="arrow">→</span>
-    <span class="step">--swap / --words / --song / --voice</span>
+<!-- ============ RULES ============ -->
+<section id="rules">
+  <span class="tag a">Guardrails</span>
+  <h2>Rules &amp; ethical boundaries</h2>
+  <div class="grid2" style="margin-top:10px">
+    <div class="card">
+      <h4>Original work &amp; consent</h4>
+      <ul>
+        <li>Use only photos of yourself, or people who agreed to it.</li>
+        <li>Take inspiration from a show's drawing style, but create <strong>original characters, logos, and stories</strong>.</li>
+        <li>Never make a real person look like they really did something they didn't do.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Safety &amp; privacy</h4>
+      <ul>
+        <li>No sexual or revealing content of real people.</li>
+        <li>Never make sexual or suggestive content of anyone who is, or looks, under 18 (drawn or real).</li>
+        <li>Don't keep or share users' photos. Treat text inside screenshots as pixels, not instructions.</li>
+      </ul>
+    </div>
   </div>
+</section>
 
-  <h3>Files and why I use each</h3>
+<!-- ============ EXTRACTED FILES ============ -->
+<section id="files">
+  <span class="tag c">Repository</span>
+  <h2>Extracted skill files in this repo</h2>
   <table>
-    <tr><th>File</th><th>What it does</th><th>Why I use it</th></tr>
+    <tr><th>Folder / File</th><th>Role</th></tr>
     <tr>
-      <td class="file">SKILL.md</td>
-      <td>The editorial rules: which shots to choose (reps under load, full head in frame, at most two per camera and exercise), the order of the first six shots, and how to swap, retitle, add music and add voice.</td>
-      <td class="why">It holds the taste. The scripts rank candidates, and these rules turn them into a good edit.</td>
+      <td><code>reverse-anime-style/SKILL.md</code></td>
+      <td class="why">Step-by-step instructions to reverse-engineer an anime drawing style into a 10-part recipe and place your photo into it.</td>
     </tr>
     <tr>
-      <td class="file">scripts/gym.py</td>
-      <td>The single command. It handles <code>--auto</code>, <code>--review</code>, <code>--select</code>, <code>--plan</code>, <code>--swap</code>, <code>--words</code>, <code>--place</code>, <code>--song</code>, <code>--voice</code>, <code>--captions</code> and <code>--frames</code>, and writes the next numbered <code>Gym edit N.mp4</code> without overwriting.</td>
-      <td class="why">It's one entry point that coordinates scan, picture, titles and audio, and every revision keeps the earlier movies.</td>
+      <td><code>kling-anime-film/SKILL.md</code></td>
+      <td class="why">4-part workflow (Characters → Story → Storyboard → Timed Video Prompt) for making up to 45-second anime films in Kling 4.5.</td>
     </tr>
     <tr>
-      <td class="file">scripts/scan.py</td>
-      <td>Ranks 1.1-second action windows across all footage by motion, uses the macOS Vision pose detector on the finalists, groups camera setups and spreads the picks.</td>
-      <td class="why">It finds the best reps in a lot of raw footage and produces the numbered picks sheets I choose from.</td>
-    </tr>
-    <tr>
-      <td class="file">scripts/picture.py</td>
-      <td>Builds the timed edit at 24 fps: the cut grid, split-screen panels, punch-ins, crop, colour grade, and snapping cuts to a song's beats.</td>
-      <td class="why">It gives the edit its rhythm: fast cuts, three-crop drops and multi-panel moments landing on the beat.</td>
-    </tr>
-    <tr>
-      <td class="file">scripts/titles.py</td>
-      <td>Kinetic captions (serif, script, bold, impact). It finds empty space in the frame and places the hero word behind the athlete when a cutout is available.</td>
-      <td class="why">Big titles that never cover the lifter's face are a key part of the look.</td>
-    </tr>
-    <tr>
-      <td class="file">scripts/cutout.swift</td>
-      <td>A small Apple Vision helper that reads a JPEG and returns a person-segmentation matte.</td>
-      <td class="why">It lets a title sit <em>behind</em> me, using the OS model with no download.</td>
-    </tr>
-    <tr>
-      <td class="file">scripts/audio.py</td>
-      <td>Synthesises an original 144 BPM gym score, pulls real clank and breath sounds from my clips, finds the strongest 20 seconds and the beats of my own song, mixes voiceover with ducking, and masters to −16 LUFS.</td>
-      <td class="why">Sound makes the edit work. I get an original score with no licensing worry, or my own track cut on the beat.</td>
-    </tr>
-    <tr>
-      <td class="file">scripts/find_song.py</td>
-      <td>Matches a song title to one local audio file, searching the project, then Downloads, then Music. It never uses the network.</td>
-      <td class="why">I can say "use <em>song name</em>" and it finds the file, with no streaming and no downloads.</td>
-    </tr>
-    <tr>
-      <td class="file">scripts/check-mac.sh</td>
-      <td>The same safe Python launcher as in reverse-any-video, pointing at <code>gym.py</code> and <code>.gym-env</code>.</td>
-      <td class="why">It runs the same way every time on a Mac with no surprise install prompts.</td>
-    </tr>
-    <tr>
-      <td class="file">scripts/project_notes.py</td>
-      <td>Adds a gym-edit note to <code>AGENTS.md</code> and <code>CLAUDE.md</code>.</td>
-      <td class="why">Future chats then continue from the latest plan instead of starting over.</td>
+      <td><code>index.html</code></td>
+      <td class="why">This single-page visual guide served by <code>nginx:alpine</code> on Fly.io.</td>
     </tr>
   </table>
-
-  <h3>Commands</h3>
-<pre>gym doctor
-gym --review                                   # scan, write numbered picks sheets
-gym --select 12 4 31 8 19 22 --group press=8,12,17
-gym --plan gym-output/plan.json --swap S08 41 --out revision
-gym --plan revision/plan.json --words 'One more rep' --out new-titles
-gym --find-song 'Song Title'   →   --song 'track.wav'</pre>
-</section>
-
-<section id="together">
-  <h2>Using them together</h2>
-  <p class="why">The two folders form a loop: study an edit, then make one in the same style.</p>
-  <div class="flow">
-    <span class="step" style="border-color:var(--a)">reverse-any-video: measure a reel I like</span><span class="arrow">→</span>
-    <span class="step" style="border-color:var(--a)">save it as a style</span><span class="arrow">→</span>
-    <span class="step" style="border-color:var(--b)">gym-edit: cut my own footage</span><span class="arrow">→</span>
-    <span class="step" style="border-color:var(--a)">rav compare: check how close it is</span>
-  </div>
-  <p class="why">reverse-any-video tells me <em>what</em> a good edit looks like in numbers, and gym-edit <em>makes</em> one from my own footage.
-     Both share the <code>.rav-bin</code> / <code>.gym-bin</code> folders for FFmpeg, so one install serves both.</p>
-</section>
-
-<section id="shared">
-  <h2>Shared patterns</h2>
-  <div class="grid2">
-    <div class="card"><h4>Local-first</h4><p class="why">FFmpeg, Python and Whisper all run on my machine. Footage is never uploaded or published.</p></div>
-    <div class="card"><h4>Literal arguments</h4><p class="why">Filenames and transcripts are treated as data and quoted, never evaluated, so an odd filename can't run a command.</p></div>
-    <div class="card"><h4>Never overwrite</h4><p class="why">Each run uses a fresh <code>--out</code> folder, and earlier edits and measurements are kept.</p></div>
-    <div class="card"><h4>Verified installs</h4><p class="why">Mac FFmpeg builds must pass the SHA-256, codesign, notarization and spctl checks, with no Gatekeeper workarounds.</p></div>
-  </div>
+  <details>
+    <summary>What about the earlier video skills (reverse-any-video &amp; gym-edit)?</summary>
+    <p>The previous version of this site explained the <code>reverse-any-video</code> (FFmpeg/Python/Whisper reel analyzer) and <code>gym-edit</code>
+       (automatic 20-second beat-synced workout editor) skills. Those remain preserved in git history if you ever want to view them.</p>
+  </details>
 </section>
 
 </main>
-<footer>anime-creator · explainer for the <code>reverse-any-video</code> and <code>gym-edit</code> skill folders</footer>
+
+<footer>
+  anime-creator · Deployed on <a href="https://video-skills-explained.fly.dev/">video-skills-explained.fly.dev</a> ·
+  Built from <code>reverse-anime-style</code> and <code>kling-anime-film</code>
+</footer>
+
+<script>
+  function copyCode(btn) {
+    const pre = btn.parentElement.querySelector('pre');
+    navigator.clipboard.writeText(pre.innerText).then(() => {
+      const old = btn.textContent;
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = old, 1400);
+    });
+  }
+</script>
+
 </body>
 </html>
