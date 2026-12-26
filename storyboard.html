@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anime Storyboard Creator Studio — Anime Director</title>
+<style>
+  :root {
+    --bg: #0c0e13;
+    --panel: #141821;
+    --card: #10131a;
+    --elevated: #191e2b;
+    --line: #252b38;
+    --text: #eef0f6;
+    --muted: #98a2b3;
+    --a: #7cc4ff;
+    --b: #ff8a5c;
+    --c: #a78bfa;
+    --crimson: #e11d48;
+    --ok: #4ade80;
+    --warn: #facc15;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background:
+      radial-gradient(900px 420px at 15% -5%, rgba(124,196,255,.09), transparent 60%),
+      radial-gradient(800px 380px at 85% 0%, rgba(255,138,92,.08), transparent 55%),
+      var(--bg);
+    color: var(--text);
+    font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Top Header Bar */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 22px;
+    background: rgba(16, 19, 26, 0.92);
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(10px);
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 13px;
+    transition: color .15s, border-color .15s;
+  }
+  .back-link:hover { color: var(--text); border-color: var(--a); }
+  .brand-title {
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: -.01em;
+  }
+  .brand-badge {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(255,138,92,.14);
+    color: var(--b);
+    border: 1px solid rgba(255,138,92,.28);
+  }
+
+  .mode-tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .tab-btn:hover { color: var(--text); border-color: var(--a); }
+  .tab-btn.active {
+    background: rgba(124,196,255,.15);
+    color: var(--a);
+    border-color: rgba(124,196,255,.45);
+  }
+
+  .actions-bar {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .btn {
+    padding: 7px 13px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--elevated);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: border-color .15s, background .15s;
+  }
+  .btn:hover { border-color: var(--a); background: #202738; }
+  .btn.primary {
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    border-color: transparent;
+    color: #fff;
+  }
+  .btn.primary:hover { filter: brightness(1.1); }
+  .btn.danger { color: #fca5a5; border-color: rgba(248,113,113,.3); }
+  .btn.danger:hover { border-color: #f87171; background: rgba(248,113,113,.12); }
+
+  /* Main Container */
+  .studio-wrap {
+    max-width: 1400px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 18px 22px 40px;
+    flex: 1;
+  }
+  .view-section { display: none; }
+  .view-section.active { display: block; }
+
+  /* === STORYBOARD STUDIO LAYOUT (Matches Screenshot: Top Filmstrip + Bottom Left Image + Bottom Right Explanation) === */
+  .filmstrip-card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+  }
+  .filmstrip-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    font-weight: 700;
+  }
+  .filmstrip {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+    gap: 10px;
+  }
+  .thumb-item {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 2px solid var(--line);
+    background: #d8d5ce;
+    cursor: pointer;
+    transition: transform .12s, border-color .15s, box-shadow .15s;
+  }
+  .thumb-item:hover { transform: translateY(-2px); border-color: var(--a); }
+  .thumb-item.active {
+    border-color: var(--crimson);
+    box-shadow: 0 0 0 2px rgba(225,29,72,.35);
+  }
+  .thumb-item.active::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 4px;
+    background: var(--crimson);
+  }
+  .thumb-num {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 28px;
+    font-weight: 800;
+    color: rgba(15, 23, 42, 0.25);
+    pointer-events: none;
+    text-shadow: 0 1px 2px rgba(255,255,255,.5);
+  }
+  .thumb-item.active .thumb-num {
+    color: rgba(255,255,255,.85);
+    font-size: 13px;
+    place-items: start;
+    padding: 5px 8px;
+    text-shadow: 0 1px 4px rgba(0,0,0,.9);
+  }
+  .thumb-badge {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: rgba(12,14,19,.78);
+    color: var(--text);
+  }
+  .thumb-item img, .thumb-item svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .thumb-add {
+    aspect-ratio: 16 / 9;
+    border-radius: 8px;
+    border: 2px dashed var(--line);
+    background: var(--card);
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color .15s, color .15s;
+  }
+  .thumb-add:hover { border-color: var(--a); color: var(--a); }
+
+  /* Bottom Split: Left Image Stage + Right Explanation Panel */
+  .stage-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr);
+    gap: 18px;
+    align-items: stretch;
+  }
+  @media (max-width: 960px) {
+    .stage-split { grid-template-columns: 1fr; }
+  }
+
+  .stage-left {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .canvas-frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #ece9e2;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 2px solid #2b3140;
+  }
+  .canvas-frame img, .canvas-frame svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .frame-overlay-tag {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: rgba(12,14,19,.82);
+    color: #fff;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    border: 1px solid rgba(255,255,255,.15);
+    backdrop-filter: blur(4px);
+  }
+  .frame-time-tag {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    background: rgba(12,14,19,.85);
+    color: var(--warn);
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .player-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-top: 2px;
+  }
+  .player-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .scrubber-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 180px;
+  }
+  .scrubber {
+    flex: 1;
+    accent-color: var(--crimson);
+    cursor: pointer;
+  }
+  .time-readout {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12.5px;
+    color: var(--muted);
+    min-width: 78px;
+    text-align: right;
+  }
+
+  /* Bottom Right: Editorial Explanation & Director Notes */
+  .stage-right {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .explain-eyebrow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .pill {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  .pill.a { background: rgba(124,196,255,.14); color: var(--a); }
+  .pill.b { background: rgba(255,138,92,.14); color: var(--b); }
+  .pill.c { background: rgba(167,139,250,.15); color: var(--c); }
+  .pill.ok { background: rgba(74,222,128,.14); color: var(--ok); }
+
+  .explain-title-input {
+    width: 100%;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    color: var(--text);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.2;
+    padding: 4px 6px;
+    margin: -4px -6px;
+    transition: border-color .15s, background .15s;
+  }
+  .explain-title-input:hover, .explain-title-input:focus {
+    outline: none;
+    border-color: var(--line);
+    background: var(--card);
+  }
+
+  .field-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--muted);
+    margin-bottom: 5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .field-textarea, .field-input {
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.55;
+    padding: 10px 12px;
+    resize: vertical;
+  }
+  .field-textarea:focus, .field-input:focus {
+    outline: none;
+    border-color: var(--a);
+  }
+  .meta-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .shot-chips {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 170px;
+    overflow-y: auto;
+  }
+  .shot-chip {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+  .shot-chip strong { color: var(--warn); font-family: ui-monospace, Menlo, monospace; }
+
+  /* 3x3 Grid Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 7, 11, 0.85);
+    backdrop-filter: blur(6px);
+    display: none;
+    place-items: center;
+    z-index: 100;
+    padding: 24px;
+  }
+  .modal-backdrop.open { display: grid; }
+  .modal-box {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    max-width: 1040px;
+    width: 100%;
+    padding: 20px;
+    max-height: 92vh;
+    overflow-y: auto;
+  }
+  .grid-3x3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    background: #000;
+    border: 2px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-top: 12px;
+  }
+  .grid-cell {
+    aspect-ratio: 16 / 9;
+    position: relative;
+    cursor: pointer;
+    overflow: hidden;
+  }
+  .grid-cell img, .grid-cell svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* === OTHER TABS: 15 Prompts, Anime Director Skill, Full Kling Prompt === */
+  .panel-box {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 18px;
+  }
+  .panel-box h2 { margin: 0 0 8px; font-size: 22px; }
+  .panel-box p.sub { color: var(--muted); margin: 0 0 18px; }
+  .prompt-step-list {
+    display: grid;
+    gap: 12px;
+  }
+  .prompt-step-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: grid;
+    grid-template-columns: 38px 1fr auto;
+    gap: 14px;
+    align-items: start;
+  }
+  .step-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 14px;
+    background: rgba(124,196,255,.14);
+    color: var(--a);
+  }
+  .prompt-text {
+    background: #0a0c11;
+    border: 1px solid #1f2532;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 13px;
+    color: #dbeafe;
+    margin-top: 8px;
+    white-space: pre-wrap;
+  }
+  .ref-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px;
+  }
+  .ref-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .ref-card h4 { margin: 0 0 6px; font-size: 15px; }
+  .ref-card p { margin: 0 0 10px; font-size: 13.5px; color: var(--muted); }
+  .ref-card a { color: var(--a); font-size: 12.5px; text-decoration: none; }
+  .ref-card a:hover { text-decoration: underline; }
+  pre.kling-full {
+    background: #090b10;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px;
+    overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 13px;
+    line-height: 1.55;
+    color: #e2e8f0;
+    white-space: pre-wrap;
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <a class="back-link" href="index.html">← Guide Home</a>
+    <span class="brand-title">Anime Storyboard Creator Studio</span>
+    <span class="brand-badge">Anime Director · 3×3 + 45s</span>
+  </div>
+
+  <div class="mode-tabs" role="tablist">
+    <button class="tab-btn active" data-tab="studio">Storyboard Studio</button>
+    <button class="tab-btn" data-tab="prompts">15 Video Prompts</button>
+    <button class="tab-btn" data-tab="director">Anime Director Skill</button>
+    <button class="tab-btn" data-tab="kling">Full Kling Prompt (25 Shots)</button>
+  </div>
+
+  <div class="actions-bar">
+    <button class="btn" id="btnGridModal" title="Preview 3×3 Start Image Grid">3×3 Grid</button>
+    <button class="btn primary" id="btnExportGrid" title="Export 2304×1296 JPEG for Kling 4.5 Start Image">Export 2304×1296 JPEG</button>
+  </div>
+</header>
+
+<main class="studio-wrap">
+
+  <!-- ==================== TAB 1: STORYBOARD STUDIO ==================== -->
+  <section id="tab-studio" class="view-section active">
+
+    <!-- TOP: Horizontal Numbered Image Strip (1..9) -->
+    <div class="filmstrip-card">
+      <div class="filmstrip-header">
+        <span>Top Storyboard Strip · Click a frame to inspect &amp; edit (Test B: Tokyo Train Fight)</span>
+        <span id="stripSummary">9 / 9 Panels · 45s Continuous Take</span>
+      </div>
+      <div class="filmstrip" id="filmstrip"></div>
+    </div>
+
+    <!-- BOTTOM: Left Image Stage + Right Narrative Explanation -->
+    <div class="stage-split">
+      <!-- BOTTOM LEFT: Active Storyboard Image + Playback -->
+      <div class="stage-left">
+        <div class="canvas-frame" id="stageFrame">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <div class="player-bar">
+          <div class="player-controls">
+            <button class="btn" id="btnPrev">◀ Prev</button>
+            <button class="btn primary" id="btnPlay">▶ Play 45s Animatic</button>
+            <button class="btn" id="btnNext">Next ▶</button>
+            <label class="btn" style="cursor:pointer">
+              Upload Image
+              <input type="file" id="uploadImageInput" accept="image/*" hidden>
+            </label>
+          </div>
+          <div class="scrubber-wrap">
+            <input type="range" min="0" max="45" step="0.5" value="0" class="scrubber" id="timeScrubber">
+            <span class="time-readout" id="timeReadout">00:00 / 00:45</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOTTOM RIGHT: What Happens Explanation & Prompt Details -->
+      <div class="stage-right">
+        <div class="explain-eyebrow">
+          <span class="pill b" id="panelRowBadge">Row 1 · Cast · Lead in Context</span>
+          <button class="btn danger" id="btnResetDemo" style="padding:4px 10px;font-size:12px">Reset Test B</button>
+        </div>
+
+        <input type="text" class="explain-title-input" id="panelTitleInput" aria-label="Panel Title">
+
+        <div>
+          <div class="field-label">
+            <span>What Happens in This Frame</span>
+            <span style="color:var(--a);font-weight:600" id="panelBeatLabel">0–7s · Threat &amp; Rule</span>
+          </div>
+          <textarea class="field-textarea" id="panelExplainInput" rows="3"></textarea>
+        </div>
+
+        <div class="meta-grid">
+          <div>
+            <div class="field-label"><span>Camera &amp; Timing</span></div>
+            <input type="text" class="field-input" id="panelCameraInput">
+          </div>
+          <div>
+            <div class="field-label"><span>Image URL (Optional)</span></div>
+            <input type="text" class="field-input" id="panelImageUrlInput" placeholder="Paste custom image URL...">
+          </div>
+        </div>
+
+        <div>
+          <div class="field-label">
+            <span>Anime Director Image Prompt</span>
+            <button class="btn" id="btnCopyImgPrompt" style="padding:2px 8px;font-size:11px">Copy Prompt</button>
+          </div>
+          <textarea class="field-textarea" id="panelPromptInput" rows="3"></textarea>
+        </div>
+
+        <div>
+          <div class="field-label"><span>Linked Kling 4.5 Timed Shots</span></div>
+          <div class="shot-chips" id="linkedShotsList"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: 15 PROMPTS FROM THE VIDEO ==================== -->
+  <section id="tab-prompts" class="view-section">
+    <div class="panel-box">
+      <span class="pill a">fights/Prompts from the video.txt</span>
+      <h2 style="margin-top:8px">15 Prompts From the Video — Copy in Order</h2>
+      <p class="sub">Follow these exact prompts in ChatGPT + Higgsfield to build your story, character sheets, storyboard frames, and 480p Kling 4.5 rough draft.</p>
+
+      <div class="prompt-step-list" id="videoPromptsList"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: ANIME DIRECTOR SKILL ==================== -->
+  <section id="tab-director" class="view-section">
+    <div class="panel-box">
+      <span class="pill b">fights/Anime Director.pdf</span>
+      <h2 style="margin-top:8px">Anime Director — Core Workflow &amp; 45s Beat Rhythm</h2>
+      <p class="sub">Nine finished drawings (assembled into one 2304×1296 3×3 JPEG) establish the look. A 25-shot timed prompt directs the 45-second continuous take in Kling 4.5 Preview / Director.</p>
+
+      <div class="ref-grid" style="margin-bottom:18px">
+        <div class="ref-card">
+          <h4>01 · Give the Audience a Question</h4>
+          <p>Show a threat within 2 seconds. Give the lead a goal and a visible constraint (e.g. one hand tucked inside the coat). Pay it off visually with the sound off.</p>
+        </div>
+        <div class="ref-card">
+          <h4>02 · Choreograph One Exchange at a Time</h4>
+          <p>Follow lead foot, free hand, line of sight, and weight transfer. Keep fighters on consistent sides until a wide shot shows them crossing.</p>
+        </div>
+        <div class="ref-card">
+          <h4>03 · 45s Beat Rhythm (Test B)</h4>
+          <p><strong>0–7s</strong> Threat &amp; rule · <strong>7–16s</strong> Exchange · <strong>16–23s</strong> Loss &amp; reveal · <strong>23–29s</strong> Reversal · <strong>29–36s</strong> Finish · <strong>36–45s</strong> Emotional payoff.</p>
+        </div>
+      </div>
+
+      <h3 style="margin:18px 0 10px;font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)">Eight Timed X/Twitter Fight Choreography References</h3>
+      <div class="ref-grid" id="directorRefsGrid"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: FULL KLING 4.5 PROMPT ==================== -->
+  <section id="tab-kling" class="view-section">
+    <div class="panel-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <div>
+          <span class="pill ok">Kling 4.5 Preview · Director · 45s · 16:9 · 480p Draft</span>
+          <h2 style="margin-top:8px">Verbatim Test B Kling Prompt (Shots 1–25)</h2>
+        </div>
+        <button class="btn primary" id="btnCopyFullKling">Copy Full Kling Prompt</button>
+      </div>
+      <p class="sub">One visual input (the 2304×1296 3×3 grid in Start Image) + this timed prompt produces the entire 45-second continuous anime fight with native audio.</p>
+      <pre class="kling-full" id="fullKlingPre"></pre>
+    </div>
+  </section>
+
+</main>
+
+<!-- 3x3 Grid Preview Modal -->
+<div class="modal-backdrop" id="gridModal">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <div>
+        <span class="pill c">2304 × 1296 · 3 × 3 Start Image</span>
+        <h3 style="margin:6px 0 0">Anime Director Storyboard Grid</h3>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn primary" id="btnModalExport">Download 2304×1296 JPEG</button>
+        <button class="btn" id="btnCloseModal">Close</button>
+      </div>
+    </div>
+    <div class="grid-3x3" id="grid3x3Preview"></div>
+  </div>
+</div>
+
+<script>
+// ==================== DEFAULT TEST B DATA (from fights/Anime Director.pdf) ====================
+function svgDataUrl(svgString) {
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgString.trim());
+}
+
+// Hand-crafted manga/anime SVG illustrations for all 9 Test B panels
+const TEST_B_SVGS = [
+  // 1: Me, on a train in Tokyo (matches the uploaded screenshot!)
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 768 432">
+    <rect width="768" height="432" fill="#e6e4de"/>
+    <!-- Window & Tokyo skyline -->
+    <rect x="40" y="34" width="320" height="205" fill="#f7f6f2" stroke="#111" stroke-width="4"/>
+    <path d="M55 215 L55 155 L95 155 L95 215 M115 215 L115 125 L165 125 L165 215 M185 215 L185 165 L235 165 L235 215 M260 215 L260 110 L315 110 L315 215" fill="none" stroke="#666" stroke-width="2.5"/>
+    <line x1="40" y1="88" x2="360" y2="62" stroke="#333" stroke-width="2"/>
+    <line x1="110" y1="58" x2="110" y2="125" stroke="#555" stroke-width="2"/>
+    <rect x="96" y="50" width="28" height="22" fill="none" stroke="#444" stroke-width="2"/>
+    <!-- Hanging train straps -->
+    <g stroke="#111" stroke-width="3" fill="none">
+      <line x1="485" y1="0" x2="495" y2="55"/><polygon points="495,55 483,78 507,78"/>
+      <line x1="535" y1="0" x2="545" y2="75"/><polygon points="545,75 533,98 557,98"/>
+      <line x1="585" y1="0" x2="595" y2="95"/><polygon points="595,95 583,118 607,118"/>
+      <line x1="635" y1="0" x2="645" y2="115"/><polygon points="645,115 633,138 657,138"/>
+    </g>
+    <!-- Background passengers -->
+    <ellipse cx="485" cy="215" rx="22" ry="26" fill="#222"/><path d="M450 310 Q485 245 520 310 Z" fill="#222"/>
+    <ellipse cx="560" cy="230" rx="16" ry="20" fill="#444"/><path d="M535 310 Q560 260 585 310 Z" fill="#555"/>
+    <!-- Train bench -->
+    <rect x="0" y="290" width="768" height="142" fill="#2a2d34" stroke="#111" stroke-width="4"/>
+    <!-- Taha: Conical hat, glasses, black coat, left hand tucked -->
+    <path d="M180 432 L215 215 Q330 185 455 225 L495 432 Z" fill="#111" stroke="#000" stroke-width="4"/>
+    <path d="M275 180 L385 180 L375 235 L285 235 Z" fill="#d9c6b0" stroke="#111" stroke-width="3"/>
+    <!-- Glasses -->
+    <rect x="292" y="182" width="32" height="18" fill="rgba(255,255,255,0.4)" stroke="#111" stroke-width="3"/>
+    <rect x="336" y="182" width="32" height="18" fill="rgba(255,255,255,0.4)" stroke="#111" stroke-width="3"/>
+    <line x1="324" y1="190" x2="336" y2="190" stroke="#111" stroke-width="3"/>
+    <!-- Conical Hat -->
+    <polygon points="330,52 145,175 515,175" fill="#1a1a1d" stroke="#000" stroke-width="5"/>
+    <path d="M190 155 L330 62 L470 155" fill="none" stroke="#444" stroke-width="2"/>
+    <!-- Boy in yellow/white cap foreground left -->
+    <path d="M0 432 L0 295 Q85 265 135 350 L145 432 Z" fill="#f5f5f5" stroke="#111" stroke-width="4"/>
+    <ellipse cx="62" cy="275" rx="58" ry="42" fill="#facc15" stroke="#111" stroke-width="4"/>
+    <path d="M10 288 Q68 258 132 285" fill="none" stroke="#111" stroke-width="4"/>
+  </svg>`,
+
+  // 2: Threat in action - Bell punching bronze
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 768 432">
+    <rect width="768" height="432" fill="#1b2230"/>
+    <path d="M0 320 L768 280 L768 432 L0 432 Z" fill="#2c3545"/>
+    <!-- Red rooftop tank -->
+    <rect x="520" y="60" width="170" height="130" rx="10" fill="#b91c1c" stroke="#111" stroke-width="4"/>
+    <!-- Giant Bronze Bell -->
+    <path d="M405 70 Q510 55 545 270 L325 270 Q355 85 405 70 Z" fill="#2f6b4f" stroke="#0f291e" stroke-width="5"/>
+    <ellipse cx="435" cy="270" rx="110" ry="22" fill="#1f4d37" stroke="#0f291e" stroke-width="4"/>
+    <!-- Shockwave rings -->
+    <circle cx="350" cy="195" r="75" fill="none" stroke="#facc15" stroke-width="4" stroke-dasharray="12 8"/>
+    <circle cx="350" cy="195" r="130" fill="none" stroke="#ff8a5c" stroke-width="3" opacity="0.7"/>
+    <!-- Bell Samurai (giant red armor + crescent helmet) -->
+    <path d="M60 432 L95 150 L255 130 L315 220 L250 432 Z" fill="#dc2626" stroke="#111" stroke-width="5"/>
+    <circle cx="175" cy="110" r="46" fill="#991b1b" stroke="#111" stroke-width="4"/>
+    <path d="M120 85 Q175 20 230 85 Q175 65 120 85 Z" fill="#facc15" stroke="#111" stroke-width="3"/>
+    <!-- Punching fist -->
+    <rect x="220" y="160" width="145" height="58" rx="18" fill="#ef4444" stroke="#111" stroke-width="5"/>
+  </svg>`,
+
+  // 3: First confrontation - Blade vs Taha on tracks
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 768 432">
+    <rect width="768" height="432" fill="#dbe4ee"/>
+    <!-- Rail ties perspective -->
+    <polygon points="0,330 768,260 768,432 0,432" fill="#475569"/>
+    <line x1="0" y1="360" x2="768" y2="290" stroke="#94a3b8" stroke-width="6"/>
+    <line x1="0" y1="405" x2="768" y2="335" stroke="#cbd5e1" stroke-width="6"/>
+    <!-- Blade on left (narrow hood, white cracked mask, red ribbons, silver sword) -->
+    <path d="M110 420 L145 170 L235 175 L255 420 Z" fill="#1e293b" stroke="#000" stroke-width="4"/>
+    <ellipse cx="190" cy="140" rx="34" ry="42" fill="#f8fafc" stroke="#111" stroke-width="4"/>
+    <path d="M170 148 Q190 165 210 148" fill="none" stroke="#111" stroke-width="3"/>
+    <path d="M165 118 L185 135 M205 115 L195 138" stroke="#e11d48" stroke-width="3"/>
+    <path d="M120 190 Q60 220 30 205" stroke="#e11d48" stroke-width="8" fill="none"/>
+    <!-- Silver sword thrust -->
+    <polygon points="240,210 465,175 475,185 242,226" fill="#f1f5f9" stroke="#111" stroke-width="3"/>
+    <!-- Taha on right (dodge + katana planted) -->
+    <path d="M490 420 L525 185 L640 195 L665 420 Z" fill="#0f172a" stroke="#000" stroke-width="4"/>
+    <polygon points="585,68 455,148 710,148" fill="#111" stroke="#000" stroke-width="4"/>
+    <line x1="520" y1="255" x2="500" y2="410" stroke="#facc15" stroke-width="5"/>
+  </svg>`,
+
+  // 4: Scale - Location & distance (Pressure wave shearing facades)
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 768 432">
+    <rect width="768" height="432" fill="#93c5fd"/>
+    <!-- Office buildings left & right -->
+    <rect x="20" y="30" width="160" height="402" fill="#334155" stroke="#111" stroke-width="4"/>
+    <rect x="588" y="20" width="160" height="412" fill="#334155" stroke="#111" stroke-width="4"/>
+    <!-- Green-striped Tokyo train on elevated viaduct -->
+    <rect x="190" y="245" width="388" height="48" fill="#0f172a"/>
+    <rect x="210" y="175" width="348" height="72" rx="8" fill="#e2e8f0" stroke="#111" stroke-width="4"/>
+    <rect x="210" y="218" width="348" height="14" fill="#22c55e"/>
+    <!-- Gold filament holding train -->
+    <path d="M384 247 L384 365" stroke="#facc15" stroke-width="5"/>
+    <!-- Forked shockwave -->
+    <path d="M384 40 Q210 150 165 360" fill="none" stroke="#ff8a5c" stroke-width="8" opacity="0.8"/>
+    <path d="M384 40 Q558 150 603 360" fill="none" stroke="#ff8a5c" stroke-width="8" opacity="0.8"/>
+  </svg>`,
+
+  // 5: Physical setback - Blade's heel kick, glasses fly off
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 768 432">
+    <rect width="768" height="432" fill="#1e1b2e"/>
+    <!-- Speed lines -->
+    <g stroke="#475569" stroke-width="3">
+      <line x1="0" y1="70" x2="768" y2="120"/>
+      <line x1="0" y1="160" x2="768" y2="210"/>
+      <line x1="0" y1="310" x2="768" y2="350"/>
+    </g>
+    <!-- Blade's boot landing kick -->
+    <path d="M80 120 L290 215 L265 260 L50 170 Z" fill="#0f172a" stroke="#e11d48" stroke-width="4"/>
+    <!-- Taha folding & spitting blood -->
+    <path d="M330 220 Q450 200 540 380 L410 410 Z" fill="#111" stroke="#000" stroke-width="4"/>
+    <polygon points="435,120 335,195 545,195" fill="#18181b" stroke="#000" stroke-width="4"/>
+    <!-- Flying glasses + blood splash -->
+    <rect x="275" y="105" width="38" height="18" transform="rotate(-24 275 105)" fill="none" stroke="#7cc4ff" stroke-width="4"/>
+    <circle cx="345" cy="240" r="14" fill="#e11d48"/>
+    <path d="M345 240 L295 275" stroke="#e11d48" stroke-width="6"/>
+  </svg>`,
+
+  // 6: Wider consequence - Viaduct collapse
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 768 432">
+    <rect width="768" height="432" fill="#cbd5e1"/>
+    <!-- Falling piers -->
+    <rect x="110" y="210" width="55" height="222" transform="rotate(14 110 210)" fill="#475569" stroke="#111" stroke-width="4"/>
+    <rect x="330" y="235" width="55" height="197" transform="rotate(-12 330 235)" fill="#475569" stroke="#111" stroke-width="4"/>
+    <rect x="550" y="220" width="55" height="212" transform="rotate(18 550 220)" fill="#475569" stroke="#111" stroke-width="4"/>
+    <!-- Concertina train cars -->
+    <rect x="65" y="140" width="210" height="75" transform="rotate(12 65 140)" fill="#e2e8f0" stroke="#111" stroke-width="4"/>
+    <rect x="285" y="175" width="210" height="75" transform="rotate(-15 285 175)" fill="#e2e8f0" stroke="#111" stroke-width="4"/>
+    <rect x="495" y="145" width="210" height="75" transform="rotate(16 495 145)" fill="#e2e8f0" stroke="#111" stroke-width="4"/>
+    <!-- Dust clouds -->
+    <circle cx="180" cy="370" r="85" fill="#94a3b8" opacity="0.75"/>
+    <circle cx="420" cy="385" r="105" fill="#64748b" opacity="0.8"/>
+    <circle cx="630" cy="365" r="80" fill="#94a3b8" opacity="0.75"/>
+  </svg>`,
+
+  // 7: Payoff - Emotional stakes (Injured golden retriever puppy under coat)
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 768 432">
+    <rect width="768" height="432" fill="#1e293b"/>
+    <!-- Blue train seat -->
+    <rect x="80" y="230" width="608" height="202" rx="18" fill="#1d4ed8" stroke="#0f172a" stroke-width="5"/>
+    <!-- Coat opening -->
+    <path d="M120 0 L260 290 L508 290 L648 0 Z" fill="#0f172a" stroke="#000" stroke-width="4"/>
+    <!-- Golden retriever puppy -->
+    <ellipse cx="384" cy="240" rx="95" ry="72" fill="#eab308" stroke="#713f12" stroke-width="4"/>
+    <ellipse cx="315" cy="225" rx="26" ry="48" transform="rotate(15 315 225)" fill="#ca8a04" stroke="#713f12" stroke-width="3"/>
+    <ellipse cx="453" cy="225" rx="26" ry="48" transform="rotate(-15 453 225)" fill="#ca8a04" stroke="#713f12" stroke-width="3"/>
+    <circle cx="358" cy="222" r="7" fill="#111"/>
+    <circle cx="410" cy="222" r="7" fill="#111"/>
+    <ellipse cx="384" cy="246" rx="14" ry="10" fill="#111"/>
+    <!-- Amber collar stone -->
+    <rect x="330" y="290" width="108" height="18" rx="6" fill="#991b1b"/>
+    <circle cx="384" cy="300" r="14" fill="#f59e0b" stroke="#fff" stroke-width="3"/>
+  </svg>`,
+
+  // 8: Signature image - Shattered windows form a silver grin above Taha
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 768 432">
+    <rect width="768" height="432" fill="#090b10"/>
+    <!-- Shattered carriage windows forming giant silver grin -->
+    <path d="M130 95 Q384 260 638 95 Q384 185 130 95 Z" fill="#e2e8f0" stroke="#7cc4ff" stroke-width="4"/>
+    <line x1="250" y1="125" x2="250" y2="185" stroke="#090b10" stroke-width="6"/>
+    <line x1="330" y1="145" x2="330" y2="200" stroke="#090b10" stroke-width="6"/>
+    <line x1="438" y1="145" x2="438" y2="200" stroke="#090b10" stroke-width="6"/>
+    <line x1="518" y1="125" x2="518" y2="185" stroke="#090b10" stroke-width="6"/>
+    <!-- Taha rising below -->
+    <polygon points="384,185 270,255 498,255" fill="#111" stroke="#fff" stroke-width="3"/>
+    <path d="M290 432 L320 260 L448 260 L478 432 Z" fill="#18181b" stroke="#fff" stroke-width="3"/>
+  </svg>`,
+
+  // 9: Decisive action - Freed LEFT glove catches Blade's sword flat
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 768 432">
+    <rect width="768" height="432" fill="#7f1d1d"/>
+    <!-- Impact flash -->
+    <polygon points="384,15 440,145 595,85 485,200 660,265 470,285 520,410 384,310 248,410 298,285 108,265 283,200 173,85 328,145" fill="#facc15" opacity="0.9"/>
+    <!-- Silver sword caught flat -->
+    <polygon points="40,190 540,210 540,235 40,225" fill="#f8fafc" stroke="#111" stroke-width="5"/>
+    <!-- Freed Left Black Glove gripping blade -->
+    <rect x="330" y="165" width="95" height="95" rx="18" fill="#111" stroke="#fff" stroke-width="4"/>
+    <!-- Rising Right Fist -->
+    <circle cx="485" cy="310" r="54" fill="#111" stroke="#facc15" stroke-width="5"/>
+  </svg>`
+];
+
+const DEFAULT_PANELS = [
+  {
+    id: 1,
+    rowLabel: 'Row 1 · Cast · Lead in Context',
+    title: 'Me, on a train in Tokyo',
+    beat: '0–7s · Threat & Rule',
+    camera: 'INSIDE TRAIN, handheld · Shots 1, 3',
+    explain: 'I am a passenger on a Tokyo train with a yellow-capped boy beside me. My left hand stays tucked inside my black coat — hiding an injured golden retriever puppy — while outside, a green-striped train races under a shadow.',
+    prompt: 'Draw Taha on a Tokyo commuter train beside a boy in a yellow cap, left hand tucked inside his black coat, conical hat and glasses on. Full-color hand-inked 2D anime, sharp tapered lines, flat two-tone cel shadows.',
+    shots: [
+      '1 (0-1.3s) Hard cut from sheet into TRACKING past apartment windows. Green-striped train races under a shadow.',
+      '3 (2.6-4s) INSIDE TRAIN, handheld. Brakes throw yellow-capped boy forward. TAHA catches him right-handed, left hand tucked.'
+    ],
+    startSec: 0,
+    endSec: 4,
+    imageUrl: svgDataUrl(TEST_B_SVGS[0])
+  },
+  {
+    id: 2,
+    rowLabel: 'Row 1 · Cast · Threat in Action',
+    title: 'Bell Strikes the Bronze',
+    beat: '1.3–2.6s · Threat Revealed',
+    camera: 'LOW ANGLE by red rooftop tank · Shot 2',
+    explain: 'A giant red-armored samurai (Bell) drives his right knuckles into a suspended green bronze bell chained to his left wrist. Metal flexes and apartment windows burst block by block.',
+    prompt: 'Draw giant red samurai Bell with crescent helmet punching a suspended green bronze bell beside a red rooftop water tank from low angle. Sharp tapered ink lines, flat cel shadows, red & bronze accents.',
+    shots: [
+      '2 (1.3-2.6s) LOW ANGLE by red rooftop tank. BELL drives right knuckles into suspended bronze. Windows burst block by block.'
+    ],
+    startSec: 1.3,
+    endSec: 4,
+    imageUrl: svgDataUrl(TEST_B_SVGS[1])
+  },
+  {
+    id: 3,
+    rowLabel: 'Row 1 · Cast · First Confrontation',
+    title: 'Blade vs. Taha on the Tracks',
+    beat: '7–10.5s · First Exchange',
+    camera: 'BODY CAMERA behind BLADE · Shots 6, 7',
+    explain: 'Blade — narrow hood, cracked white smiling mask, red ribbons — plunges down the rail ties with a silver sword. Taha tilts his head a single centimeter; the tip clips one lens of his glasses.',
+    prompt: 'Draw Blade in cracked white mask thrusting silver sword along Tokyo rail ties toward Taha in black conical hat. Body camera perspective, high-speed rail ties, hand-inked 2D anime.',
+    shots: [
+      '6 (7-8.6s) BODY CAMERA behind BLADE plunging at TAHA. Rail ties streak. TAHA tilts head a centimeter.',
+      '7 (8.6-10.5s) TIGHT TRACK. Tip clips one lens. Glasses fly off. TAHA elbows BLADE into train.'
+    ],
+    startSec: 7,
+    endSec: 10.5,
+    imageUrl: svgDataUrl(TEST_B_SVGS[2])
+  },
+  {
+    id: 4,
+    rowLabel: 'Row 2 · Scale · Location & Distance',
+    title: 'Gold Filament Holds the Train',
+    beat: '4–7s · Human Measure of Scale',
+    camera: 'CRANE UP · Shots 4, 5',
+    explain: 'Taha drops onto the adjacent track and drives his katana into concrete. A gold filament runs from hilt to train wheel. The pressure wave forks around the carriages, shearing office facades off both sides while the train holds.',
+    prompt: 'Draw crane-up wide shot of Tokyo elevated viaduct between office towers. Pressure wave forks around green-striped train while a gold filament from a planted katana holds the train intact.',
+    shots: [
+      '4 (4-5.6s) FLOOR CAMERA. TAHA drives katana into concrete right-handed. Gold filament runs from hilt to wheel.',
+      '5 (5.6-7s) CRANE UP. Pressure wave forks around carriages and shears office facades. Gold thread holds.'
+    ],
+    startSec: 4,
+    endSec: 7,
+    imageUrl: svgDataUrl(TEST_B_SVGS[3])
+  },
+  {
+    id: 5,
+    rowLabel: 'Row 2 · Scale · Physical Setback',
+    title: 'Blade Exploits the Tucked Arm',
+    beat: '13–16s · Loss & Setback',
+    camera: 'EXTREME CLOSE & LOW WIDE · Shots 8, 9, 10',
+    explain: 'Through his broken porcelain mask, Blade spots Taha’s tucked left elbow. Blade feints low at the coat, pivots into a brutal heel kick, and knocks Taha’s planted katana hilt free.',
+    prompt: 'Draw low wide shot of Blade landing a brutal heel kick on Taha, who folds protecting his coat and plows a trench. Brutal impact, flying sparks, hand-inked 2D anime.',
+    shots: [
+      '8 (10.5-13s) THROUGH WINDOWS track both bodies. Left hand stays inside coat until shot 13.',
+      '9 (13-14.5s) EXTREME CLOSE. One eye tracks tucked elbow. BLADE feints low.',
+      '10 (14.5-16s) LOW WIDE. BLADE pivots into brutal heel kick. TAHA folds, landing boot knocks hilt free.'
+    ],
+    startSec: 10.5,
+    endSec: 16,
+    imageUrl: svgDataUrl(TEST_B_SVGS[4])
+  },
+  {
+    id: 6,
+    rowLabel: 'Row 2 · Scale · Wider Consequence',
+    title: 'Second Toll — The Viaduct Collapses',
+    beat: '16–19s · Wider Consequence',
+    camera: 'MACRO to EXTREME WIDE · Shots 11, 12',
+    explain: 'The gold filament snaps. Bell punches the bronze again — the casting splits and the second toll hits like a freight train. Concrete piers shear one after another and the train cars concertina into the street.',
+    prompt: 'Draw extreme wide shot of Tokyo train viaduct collapsing as piers shear and green-striped cars concertina into the street amid surging dust clouds. Hand-inked 2D anime.',
+    shots: [
+      '11 (16-17.3s) MACRO. Filament snaps. Match cut to BELL punching bronze again.',
+      '12 (17.3-19s) EXTREME WIDE. Piers shear one after another. Cars concertina into street.'
+    ],
+    startSec: 16,
+    endSec: 19,
+    imageUrl: svgDataUrl(TEST_B_SVGS[5])
+  },
+  {
+    id: 7,
+    rowLabel: 'Row 3 · Payoff · Emotional Stakes',
+    title: 'The Secret Inside the Coat',
+    beat: '19–23s · The Reveal',
+    camera: 'LOW PUSH & OVER SHOULDER · Shots 13, 14',
+    explain: 'Taha lifts the boy’s yellow cap beside a limp hand — no survivors. His coat opens for the first time, revealing why he never used his left arm: an injured golden retriever puppy with an amber collar stone.',
+    prompt: 'Draw over-shoulder shot of Taha opening his black coat to nestle an injured golden retriever puppy with floppy honey ears and an amber collar stone under a blue train seat.',
+    shots: [
+      '13 (19-21s) LOW PUSH through silent wreck. TAHA lifts yellow cap. Left glove emerges with bloody fingertips.',
+      '14 (21-23s) OVER SHOULDER. Coat opens for first time. Injured golden retriever puppy nestled under blue seat.'
+    ],
+    startSec: 19,
+    endSec: 23,
+    imageUrl: svgDataUrl(TEST_B_SVGS[6])
+  },
+  {
+    id: 8,
+    rowLabel: 'Row 3 · Payoff · Signature Image',
+    title: 'The Silver Grin in Broken Glass',
+    beat: '23–26s · Signature Image',
+    camera: 'BLADE POV & MACRO · Shots 15, 16',
+    explain: 'Taha rises. Above him, shattered carriage windows align into an enormous silver grin — only a reflection, while his own lip barely curls. In Blade’s pupil, the distant conical hat suddenly fills the iris.',
+    prompt: 'Draw Blade POV looking up at Taha rising beneath shattered train carriage windows that align into an enormous silver grin reflection. High contrast indigo shadows, sharp ink.',
+    shots: [
+      '15 (23-25s) BLADE POV. TAHA rises. Shattered windows align into enormous silver grin above him.',
+      '16 (25-26s) MACRO. In BLADE pupil, distant hat suddenly fills iris. Sword starts up too late.'
+    ],
+    startSec: 23,
+    endSec: 26,
+    imageUrl: svgDataUrl(TEST_B_SVGS[7])
+  },
+  {
+    id: 9,
+    rowLabel: 'Row 3 · Payoff · Decisive Action',
+    title: 'Freed Left Hand & Time Rewind',
+    beat: '26–45s · Reversal, Finish & Payoff',
+    camera: 'LOW ANGLE to REVERSE MOTION · Shots 17–25',
+    explain: 'Taha catches Blade’s sword flat with his freed LEFT glove, finishes Blade down the aisle, sprints up falling glass to decapitate Bell before the third toll, then crushes the amber stone to rewind the wreck and save everyone.',
+    prompt: 'Draw dramatic low-angle impact frame of Taha catching a silver sword flat with his freed black left glove and driving a rising right fist, crimson and gold impact flash.',
+    shots: [
+      '17 (26-27.5s) LOW ANGLE. TAHA catches sword flat with freed LEFT glove, yanks BLADE onto rising right fist.',
+      '21 (32-34s) LOW WIDE at tank. TAHA slices chain wrist, decapitates BELL. No toll.',
+      '23-25 (36-45s) Amber cracks. Reverse motion mends piers. TAHA smiles: 「よし、みんな。着いたぞ。」'
+    ],
+    startSec: 26,
+    endSec: 45,
+    imageUrl: svgDataUrl(TEST_B_SVGS[8])
+  }
+];
+
+const VIDEO_PROMPTS = [
+  { step: 1, group: 'Step 1: Your Story & Style', title: 'Start with the story', text: 'Hey, look, can you stop making videos just for a second? Let\'s actually work on a story that actually makes sense.' },
+  { step: 2, group: 'Step 1: Your Story & Style', title: 'Check the story', text: 'Hey, look, could you look at this from the viewer\'s perspective? Like, does this make any sense?' },
+  { step: 3, group: 'Step 1: Your Story & Style', title: 'Check it again after every change', text: 'Put yourself in the viewer\'s perspective, with no bias. Does the story make sense to somebody who\'s not me?' },
+  { step: 4, group: 'Step 1: Your Story & Style', title: 'Get ideas from pictures you like (attach them)', text: 'Hey, look, I don\'t want you to copy and paste those. I just wanna get your brain juices flowing. So take a look at these photos and tell me how we can get inspired from them.' },
+  { step: 5, group: 'Step 2: Your Character Sheets', title: 'Turn yourself into an anime character (attach a photo)', text: 'Turn me into an anime character.' },
+  { step: 6, group: 'Step 2: Your Character Sheets', title: 'Make your character sheet', text: 'Okay, now make me a character sheet. I want the front, the side, the back, a close-up of my face, and a close-up of the sword, all on a plain white background.' },
+  { step: 7, group: 'Step 2: Your Character Sheets', title: 'Add a second bad guy', text: 'You know what? Let\'s make it two instead.' },
+  { step: 8, group: 'Step 2: Your Character Sheets', title: 'Make the next character match (attach your first sheet)', text: 'Design a new character sheet. Here\'s the old character sheet, so you understand the universe this character is meant to be in, and you draw them the same way.' },
+  { step: 9, group: 'Step 2: Your Character Sheets', title: 'Draw the place (attach your character sheets)', text: 'Draw Tokyo with the train going through it, in the same style as my character sheets.' },
+  { step: 10, group: 'Step 3: The Fight', title: 'Describe the fight (attach all your sheets)', text: 'In the first shot, go past buildings, so you can see people through the windows. I wanna be able to speak Japanese, and I want really cool fight scenes. But don\'t make the video yet.' },
+  { step: 11, group: 'Step 3: The Fight', title: 'See every second before you pay for a video', text: 'Give me a picture for every single second of the anime, so that I know what you\'re thinking.' },
+  { step: 12, group: 'Step 3: The Fight', title: 'Fix a drawing (attach it)', text: 'Hey, by the way, this is wrong. Go fix it and come back.' },
+  { step: 13, group: 'Step 3: The Fight', title: 'Make the rough draft (/higgsfield + attach drawings)', text: 'Use Kling 4.5, and make sure you\'re using 480p for this, because this is just a rough draft.' },
+  { step: 14, group: 'Step 3: The Fight', title: 'Use the skill in a new chat (attach PDF + sheets + story)', text: 'Use the Anime Director skill in this PDF to make my story with my characters. Use Test B as the example for visual quality, shot timing and prompt structure. Choose the remaining details yourself. Check costs against my budget and produce one 480p draft.' },
+  { step: 15, group: 'Step 3: The Fight', title: 'Make a shot better (attach a picture of it)', text: 'There\'s something here that could have had more weight to it. Improve that.' }
+];
+
+const DIRECTOR_REFS = [
+  { id: '01', time: '02:02 – 02:19', title: 'From hand to skyline', desc: 'Show the source of force in close-up. Cut to the same force crossing a known landmark. In Test B, knuckles hit bronze before bridge supports give way.', url: 'https://x.com/xIrissy/status/2135860453347889205' },
+  { id: '02', time: '00:03 – 00:07', title: 'The smallest dodge', desc: 'Let the attacker cover a body length while the defender moves a centimeter. Keep the point of danger and the defender’s eye readable together.', url: 'https://x.com/miso_bits/status/2133479018213016056' },
+  { id: '03', time: '00:13 – 00:21', title: 'The instant of recognition', desc: 'Change the ink around an eye for a beat. Show the opponent realizing what is coming a fraction before their body can respond.', url: 'https://x.com/miso_bits/status/2135307706076414412' },
+  { id: '04', time: '02:43 – 02:51', title: 'A human measure of scale', desc: 'Hold a small fighter against an enormous attack. Keep a roofline, horizon or doorway in view so the audience can judge distance.', url: 'https://x.com/AnimeSpotlightt/status/2124533817704931733' },
+  { id: '05', time: '00:07 – 00:28', title: 'The second exchange answers the first', desc: 'Let a hit land. Give the fighter time to register the damage. When that swing returns, take the space inside the attacker’s reach.', url: 'https://x.com/bozurik/status/2134314345052127333' },
+  { id: '06', time: '00:34 – 00:40', title: 'A near miss leaves evidence', desc: 'Pick a loose detail already in the design. A swinging earring, lifted sleeve or snapped thread makes the distance of a near miss visible.', url: 'https://x.com/madmadhere/status/2134444142688432636' },
+  { id: '07', time: '00:15 – 00:30', title: 'Cross, lock, launch', desc: 'Show both fighters change places. Tighten the framing when their arms lock, then widen in time to see the launch and landing.', url: 'https://x.com/AnimeTodays/status/2136276840004178025' },
+  { id: '08', time: '00:00 – 00:14', title: 'The ground measures speed', desc: 'Track low over repeating features such as tiles or rail ties. Show the launch and the length of the skid on that same surface.', url: 'https://x.com/lagmini/status/2134914768553025670' }
+];
+
+const FULL_KLING_PROMPT = `SOUND. No music. Train wheels, bronze thunder, fabric snaps, wet blows. Dead silence before the counter.
+REFERENCE SHEET. Frame one is a silent drawing guide. Top row Taha, Bell, Blade. Middle row train and defeat. Bottom row rescue, reflection and kill. Hold an instant then hard cut to full-screen action. Never show panels again.
+45-second hand-drawn anime. One Tokyo train, one man defending it.
+CHARACTERS. TAHA: tan adult, buzz cut, moustache, black conical hat always on, one pair of glasses until shot 7, black gloves and coat. BLADE: narrow hood, cracked white smiling mask, red ribbons, silver sword. BELL: giant red samurai, crescent helmet, green bronze bell chained to left wrist. Damage persists.
+EDITING. 25 shots, keep every boundary. Hard cuts on movement. TAHA right, BLADE attacks from left. Bright afternoon throughout.
+LOOK. Hand-inked 2D. Tapered rough black strokes, angular eyes, flat indigo cel shadows, painted concrete, red accents. Violently stretch limbs on fast drawings then snap back on contact. No CGI, lettering or subtitles.
+SHOTS.
+1 (0-1.3s) Hard cut from the sheet straight into TRACKING past apartment windows. A woman waters flowers. Beyond her a green-striped train races under a shadow.
+2 (1.3-2.6s) LOW ANGLE by red rooftop tank. BELL drives his right knuckles into suspended bronze. Metal flexes. Windows burst block by block.
+3 (2.6-4s) INSIDE TRAIN, handheld. Brakes throw a yellow-capped boy forward. TAHA catches him right-handed, left hand tucked inside coat. Door opens.
+4 (4-5.6s) FLOOR CAMERA. TAHA drops onto adjacent track, drives katana into concrete right-handed. Sparks. Gold filament runs from hilt to wheel.
+5 (5.6-7s) CRANE UP. Pressure wave forks around the carriages and shears office facades off both sides. Gold thread holds. Train intact.
+6 (7-8.6s) BODY CAMERA behind BLADE plunging at TAHA. Rail ties streak. Sword thrust fills frame. TAHA tilts his head a centimeter.
+7 (8.6-10.5s) TIGHT TRACK. Tip clips one lens. Glasses fly off. Shard cuts cheek. TAHA palms sword wrist past his ear and elbows BLADE into train.
+8 (10.5-13s) THROUGH WINDOWS track both bodies. BLADE rebounds into a sweep. TAHA hops it, stomps sword flat, drives knee into mask. Left hand stays inside coat until shot 13.
+9 (13-14.5s) EXTREME CLOSE. Through broken porcelain one eye tracks that tucked elbow. BLADE feints low at the coat. TAHA turns his ribs across it.
+10 (14.5-16s) LOW WIDE. BLADE pivots into a brutal heel kick. TAHA folds, spits blood and plows a trench. BLADE's landing boot knocks planted hilt free.
+11 (16-17.3s) MACRO. Filament snaps. Match cut to BELL punching bronze again. Casting splits. Second toll hits like a freight train.
+12 (17.3-19s) EXTREME WIDE. Piers shear one after another. Track falls away. Cars concertina into street. Dust surges past camera.
+13 (19-21s) LOW PUSH through silent wreck. TAHA lifts yellow cap beside a limp hand. No survivors. His left glove emerges with two bloody fingertips.
+14 (21-23s) OVER SHOULDER. Coat opens for first time. Injured golden retriever puppy, floppy honey ears, amber collar stone. TAHA nestles him motionless under blue seat.
+15 (23-25s) BLADE POV. TAHA rises. Shattered carriage windows align into an enormous silver grin above him. Only a reflection. His own lip barely curls. BLADE backs up.
+16 (25-26s) MACRO. In BLADE's pupil distant hat suddenly fills the iris. Rough ink tears outward. Sword starts up too late.
+17 (26-27.5s) LOW ANGLE. TAHA catches sword flat with freed LEFT glove, yanks BLADE onto his rising right fist. Jaw buckles. Two drawings: crimson silhouette, gold fracture.
+18 (27.5-29s) DOWN AISLE. Mask explodes toward us. BLADE flies down carriage onto a jagged pole. Blood ribbons out. Grips swing over his corpse.
+19 (29-30.5s) TILT UP with TAHA retrieving katana. Above, BELL starts a third punch. Bronze chip falls between knuckles and bell.
+20 (30.5-32s) TRACK vertically. TAHA sprints up windows faster than falling glass. Three footprints burst behind. Cut to hat reflected in bronze.
+21 (32-34s) LOW WIDE at tank. TAHA slices off chain wrist. Punch misses falling bell. Reversing through the landing, he decapitates BELL. Blood arcs. No toll.
+22 (34-36s) HIGH TRACK down facade with TAHA dropping toward wreck. He lands by blue seat, slips amber stone off still puppy.
+23 (36-39.5s) CLOSE on bloody mouth and stone. TAHA, weary: 「今日は、これを使いたくなかったんだけどな。」 His fist closes. Amber cracks.
+24 (39.5-42s) WIDE REVERSE MOTION. Cars unfold up onto mending piers. Glass flies back into towers. Green stripe sweeps past fallen broken bell.
+25 (42-45s) INSIDE TRAIN. Boy adjusts yellow cap. Puppy licks blood trace on glove, collar gem grey. TAHA in restored glasses smiles up: 「よし、みんな。着いたぞ。」
+TALK. Only TAHA speaks. Natural Japanese, low male voice.`;
+
+// ==================== STATE ====================
+const STORAGE_KEY = 'anime_director_storyboard_v1';
+let panels = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || structuredClone(DEFAULT_PANELS);
+let activeIdx = 0;
+let playTimer = null;
+let currentSec = 0;
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(panels));
+}
+
+// ==================== RENDERING ====================
+function renderFilmstrip() {
+  const strip = document.getElementById('filmstrip');
+  strip.innerHTML = '';
+  panels.forEach((p, idx) => {
+    const el = document.createElement('div');
+    el.className = 'thumb-item' + (idx === activeIdx ? ' active' : '');
+    el.innerHTML = `
+      <img src="${p.imageUrl}" alt="Panel ${idx + 1}">
+      <span class="thumb-num">${idx + 1}</span>
+      <span class="thumb-badge">${p.startSec}s</span>
+    `;
+    el.addEventListener('click', () => {
+      activeIdx = idx;
+      currentSec = p.startSec;
+      updateScrubberUI();
+      renderAll();
+    });
+    strip.appendChild(el);
+  });
+
+  if (panels.length < 12) {
+    const addBtn = document.createElement('button');
+    addBtn.className = 'thumb-add';
+    addBtn.innerHTML = '<span style="font-size:20px;line-height:1">+</span><span>Add Panel</span>';
+    addBtn.addEventListener('click', () => {
+      const nextNum = panels.length + 1;
+      panels.push({
+        id: nextNum,
+        rowLabel: `Custom · Panel ${nextNum}`,
+        title: `Scene ${nextNum}`,
+        beat: 'Custom timing',
+        camera: 'WIDE SHOT',
+        explain: 'Describe what happens in this storyboard frame.',
+        prompt: 'Draw [character] at [place and time], caught in [specific action] from [camera position]. Full-color hand-inked 2D anime.',
+        shots: [],
+        startSec: Math.min(44, panels[panels.length - 1]?.endSec || 0),
+        endSec: 45,
+        imageUrl: svgDataUrl(TEST_B_SVGS[0])
+      });
+      activeIdx = panels.length - 1;
+      saveState();
+      renderAll();
+    });
+    strip.appendChild(addBtn);
+  }
+  document.getElementById('stripSummary').textContent = `${panels.length} Panels · 45s Continuous Take`;
+}
+
+function renderStage() {
+  const p = panels[activeIdx];
+  if (!p) return;
+
+  const frame = document.getElementById('stageFrame');
+  frame.innerHTML = `
+    <img src="${p.imageUrl}" alt="${p.title}">
+    <span class="frame-overlay-tag">Panel ${activeIdx + 1} of ${panels.length} · ${p.rowLabel}</span>
+    <span class="frame-time-tag">${p.beat}</span>
+  `;
+
+  document.getElementById('panelRowBadge').textContent = p.rowLabel;
+  document.getElementById('panelTitleInput').value = p.title;
+  document.getElementById('panelBeatLabel').textContent = p.beat;
+  document.getElementById('panelExplainInput').value = p.explain;
+  document.getElementById('panelCameraInput').value = p.camera;
+  document.getElementById('panelPromptInput').value = p.prompt;
+  document.getElementById('panelImageUrlInput').value = p.imageUrl.startsWith('data:image/svg') ? '' : p.imageUrl;
+
+  const shotsEl = document.getElementById('linkedShotsList');
+  if (p.shots && p.shots.length) {
+    shotsEl.innerHTML = p.shots.map(s => `<div class="shot-chip">${s.replace(/^(\d+\s*\([^)]+\))/, '<strong>$1</strong>')}</div>`).join('');
+  } else {
+    shotsEl.innerHTML = '<div class="shot-chip" style="color:var(--muted)">No Kling shots linked yet. Edit in the Full Kling Prompt tab.</div>';
+  }
+}
+
+function renderAll() {
+  renderFilmstrip();
+  renderStage();
+}
+
+// ==================== EDITING HANDLERS ====================
+document.getElementById('panelTitleInput').addEventListener('input', e => {
+  panels[activeIdx].title = e.target.value;
+  saveState();
+});
+document.getElementById('panelExplainInput').addEventListener('input', e => {
+  panels[activeIdx].explain = e.target.value;
+  saveState();
+});
+document.getElementById('panelCameraInput').addEventListener('input', e => {
+  panels[activeIdx].camera = e.target.value;
+  saveState();
+});
+document.getElementById('panelPromptInput').addEventListener('input', e => {
+  panels[activeIdx].prompt = e.target.value;
+  saveState();
+});
+document.getElementById('panelImageUrlInput').addEventListener('change', e => {
+  const val = e.target.value.trim();
+  if (val) {
+    panels[activeIdx].imageUrl = val;
+    saveState();
+    renderAll();
+  }
+});
+
+document.getElementById('uploadImageInput').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    panels[activeIdx].imageUrl = ev.target.result;
+    saveState();
+    renderAll();
+  };
+  reader.readAsDataURL(file);
+});
+
+document.getElementById('btnResetDemo').addEventListener('click', () => {
+  panels = structuredClone(DEFAULT_PANELS);
+  activeIdx = 0;
+  currentSec = 0;
+  saveState();
+  updateScrubberUI();
+  renderAll();
+});
+
+document.getElementById('btnCopyImgPrompt').addEventListener('click', e => {
+  navigator.clipboard.writeText(panels[activeIdx].prompt).then(() => {
+    e.target.textContent = 'Copied!';
+    setTimeout(() => e.target.textContent = 'Copy Prompt', 1300);
+  });
+});
+
+// ==================== ANIMATIC PLAYBACK ====================
+function formatSec(s) {
+  const whole = Math.floor(s);
+  return '00:' + String(whole).padStart(2, '0');
+}
+function updateScrubberUI() {
+  document.getElementById('timeScrubber').value = currentSec;
+  document.getElementById('timeReadout').textContent = `${formatSec(currentSec)} / 00:45`;
+}
+function syncPanelToTime(sec) {
+  const idx = panels.findIndex(p => sec >= p.startSec && sec < p.endSec);
+  if (idx !== -1 && idx !== activeIdx) {
+    activeIdx = idx;
+    renderAll();
+  }
+}
+
+document.getElementById('timeScrubber').addEventListener('input', e => {
+  currentSec = parseFloat(e.target.value);
+  updateScrubberUI();
+  syncPanelToTime(currentSec);
+});
+
+document.getElementById('btnPrev').addEventListener('click', () => {
+  activeIdx = (activeIdx - 1 + panels.length) % panels.length;
+  currentSec = panels[activeIdx].startSec;
+  updateScrubberUI();
+  renderAll();
+});
+document.getElementById('btnNext').addEventListener('click', () => {
+  activeIdx = (activeIdx + 1) % panels.length;
+  currentSec = panels[activeIdx].startSec;
+  updateScrubberUI();
+  renderAll();
+});
+
+document.getElementById('btnPlay').addEventListener('click', () => {
+  const btn = document.getElementById('btnPlay');
+  if (playTimer) {
+    clearInterval(playTimer);
+    playTimer = null;
+    btn.textContent = '▶ Play 45s Animatic';
+    return;
+  }
+  btn.textContent = '⏸ Pause';
+  playTimer = setInterval(() => {
+    currentSec += 0.5;
+    if (currentSec >= 45) currentSec = 0;
+    updateScrubberUI();
+    syncPanelToTime(currentSec);
+  }, 350);
+});
+
+// ==================== 3x3 GRID MODAL & 2304x1296 JPEG EXPORT ====================
+const gridModal = document.getElementById('gridModal');
+document.getElementById('btnGridModal').addEventListener('click', () => {
+  const grid = document.getElementById('grid3x3Preview');
+  grid.innerHTML = panels.slice(0, 9).map((p, i) => `
+    <div class="grid-cell" title="Panel ${i + 1}: ${p.title}">
+      <img src="${p.imageUrl}" alt="Panel ${i + 1}">
+    </div>
+  `).join('');
+  gridModal.classList.add('open');
+});
+document.getElementById('btnCloseModal').addEventListener('click', () => gridModal.classList.remove('open'));
+gridModal.addEventListener('click', e => { if (e.target === gridModal) gridModal.classList.remove('open'); });
+
+async function export2304x1296Grid() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 2304;
+  canvas.height = 1296;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, 2304, 1296);
+
+  const cellW = 768, cellH = 432;
+  const nine = panels.slice(0, 9);
+
+  await Promise.all(nine.map((p, i) => new Promise(resolve => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      const col = i % 3;
+      const row = Math.floor(i / 3);
+      ctx.drawImage(img, col * cellW, row * cellH, cellW, cellH);
+      resolve();
+    };
+    img.onerror = resolve;
+    img.src = p.imageUrl;
+  })));
+
+  const link = document.createElement('a');
+  link.download = 'anime-director-3x3-2304x1296.jpg';
+  link.href = canvas.toDataURL('image/jpeg', 0.94);
+  link.click();
+}
+document.getElementById('btnExportGrid').addEventListener('click', export2304x1296Grid);
+document.getElementById('btnModalExport').addEventListener('click', export2304x1296Grid);
+
+// ==================== TABS & STATIC SKILL DATA ====================
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+// Populate 15 Video Prompts
+document.getElementById('videoPromptsList').innerHTML = VIDEO_PROMPTS.map(vp => `
+  <div class="prompt-step-card">
+    <div class="step-badge">${vp.step}</div>
+    <div>
+      <div style="font-size:11px;color:var(--b);font-weight:700;text-transform:uppercase;letter-spacing:.06em">${vp.group}</div>
+      <div style="font-weight:700;font-size:15px;margin-top:2px">${vp.title}</div>
+      <div class="prompt-text">${vp.text}</div>
+    </div>
+    <button class="btn" onclick="navigator.clipboard.writeText(this.parentElement.querySelector('.prompt-text').innerText);this.textContent='Copied!';setTimeout(()=>this.textContent='Copy',1200)">Copy</button>
+  </div>
+`).join('');
+
+// Populate 8 Director References
+document.getElementById('directorRefsGrid').innerHTML = DIRECTOR_REFS.map(r => `
+  <div class="ref-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <span class="pill a">${r.id}</span>
+      <span style="font-family:monospace;font-size:12px;color:var(--muted)">${r.time}</span>
+    </div>
+    <h4>${r.title}</h4>
+    <p>${r.desc}</p>
+    <a href="${r.url}" target="_blank" rel="noopener">Open X Reference ↗</a>
+  </div>
+`).join('');
+
+// Populate Full Kling Prompt
+document.getElementById('fullKlingPre').textContent = FULL_KLING_PROMPT;
+document.getElementById('btnCopyFullKling').addEventListener('click', e => {
+  navigator.clipboard.writeText(FULL_KLING_PROMPT).then(() => {
+    e.target.textContent = 'Copied!';
+    setTimeout(() => e.target.textContent = 'Copy Full Kling Prompt', 1400);
+  });
+});
+
+// Initial render
+renderAll();
+updateScrubberUI();
+</script>
+</body>
+</html>
