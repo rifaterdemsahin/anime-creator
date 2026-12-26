@@ -1,0 +1,60 @@
+PROMPTS FROM THE VIDEO
+Copy them in order and swap in your own story and characters.
+
+
+STEP 1: YOUR STORY AND YOUR STYLE
+
+1. Start with the story
+Hey, look, can you stop making videos just for a second? Let's actually work on a story that actually makes sense.
+
+2. Check the story
+Hey, look, could you look at this from the viewer's perspective? Like, does this make any sense?
+
+3. Check it again after every change
+Put yourself in the viewer's perspective, with no bias. Does the story make sense to somebody who's not me?
+
+4. Get ideas from pictures you like (attach them)
+Hey, look, I don't want you to copy and paste those. I just wanna get your brain juices flowing. So take a look at these photos and tell me how we can get inspired from them.
+
+
+STEP 2: YOUR CHARACTER SHEETS
+
+5. Turn yourself into an anime character (attach a photo)
+Turn me into an anime character.
+
+6. Make your character sheet
+Okay, now make me a character sheet. I want the front, the side, the back, a close-up of my face, and a close-up of the sword, all on a plain white background.
+
+7. Add a second bad guy
+You know what? Let's make it two instead.
+
+8. Make the next character match (attach your first sheet)
+Design a new character sheet. Here's the old character sheet, so you understand the universe this character is meant to be in, and you draw them the same way.
+
+9. Draw the place (attach your character sheets)
+Draw Tokyo with the train going through it, in the same style as my character sheets.
+
+
+STEP 3: THE FIGHT
+
+10. Describe the fight (attach all your sheets)
+In the first shot, go past buildings, so you can see people through the windows. I wanna be able to speak Japanese, and I want really cool fight scenes. But don't make the video yet.
+
+11. See every second before you pay for a video
+Give me a picture for every single second of the anime, so that I know what you're thinking.
+
+12. Fix a drawing (attach it)
+Hey, by the way, this is wrong. Go fix it and come back.
+
+13. Make the rough draft (type /higgsfield first and attach your drawings)
+Use Kling 4.5, and make sure you're using 480p for this, because this is just a rough draft.
+
+14. Use the skill in a new chat (attach the PDF, your character sheets and your story)
+Use the Anime Director skill in this PDF to make my story with my characters. Use Test B as the example for visual quality, shot timing and prompt structure. Choose the remaining details yourself. Check costs against my budget and produce one 480p draft.
+
+15. Make a shot better (attach a picture of it)
+There's something here that could have had more weight to it. Improve that.
+
+
+THE FULL KLING PROMPT FOR MY FIGHT
+It's on pages 5 and 6 of Anime Director.pdf, shot by shot.
